@@ -22,6 +22,7 @@ test("retiring the Latest label preserves other saved wording and its concurrenc
     "sl.workshop.automatic": "Samodejno",
     "en.workshop.manual": "Paused",
     "en.workshop.reduced": "Reduced motion",
+    "sl.home.playTitle": "Terenske študije",
     "en.home.titleLine1": "Owner's title",
   }));
   assert.deepEqual(result.overrides, { "en.home.titleLine1": "Owner's title" });
