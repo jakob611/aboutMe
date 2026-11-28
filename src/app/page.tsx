@@ -8,7 +8,7 @@ import styles from "./home.module.css";
 import { getLang } from "@/lib/lang";
 import { loadWorkshopProjects } from "@/lib/workshop-projects";
 import { homeContentDefaults } from "@/lib/home-content-defaults";
-import { simulationCopy } from "@/lib/simulation-copy";
+import { tileCopy } from "@/lib/tile-copy";
 import { getSiteContent } from "@/lib/site-content-server";
 import type { Metadata } from "next";
 
@@ -29,6 +29,7 @@ export default async function HomePage() {
   const content = await getSiteContent();
   const resolved = Object.fromEntries(Object.keys(homeContentDefaults[lang]).map(key => [key, content.text(lang, key)]));
   const t = (key: string) => resolved["home." + key];
+  const studio = tileCopy[lang];
   const showHero = content.section("home.hero");
   const projects = showHero ? await loadWorkshopProjects(lang).catch(() => {
     console.error("Recent sketchbook projects could not be loaded.");
@@ -58,25 +59,16 @@ export default async function HomePage() {
       {content.section("home.experiments") && <section id="playground" className={styles.experiments} aria-labelledby="home-play-heading">
         <div className={styles.experimentContent}>
           <div className={styles.experimentIntro}>
-            <div>
-              <p className="section-label">{t("playLabel")}</p>
-              <h2 id="home-play-heading">{t("playTitle")}</h2>
-            </div>
-            <p>{t("playIntro")}</p>
+            <p className="section-label">{studio.category}</p>
+            <h2 id="home-play-heading">{studio.title}</h2>
+            <p>{studio.homeIntro}</p>
+            <Link href="/workbench" prefetch={false} className={styles.studioLink}>
+              {studio.open}
+              <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
           </div>
-          <div className={styles.experimentLinks}>
-            <Link href="/play" prefetch={false}>
-              <div className={styles.studyArt} aria-hidden="true">
-                <Image src="/simulation/previews/coast.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 720px" />
-              </div>
-              <div className={styles.studyText}><span>{simulationCopy[lang].worldCategory}</span><strong>{t("playWorld")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
-            </Link>
-            <Link href="/play?scene=paper" prefetch={false}>
-              <div className={styles.studyArt} aria-hidden="true">
-                <Image src="/simulation/previews/paper.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 500px" />
-              </div>
-              <div className={styles.studyText}><span>{simulationCopy[lang].paperCategory}</span><strong>{t("playPaper")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
-            </Link>
+          <div className={styles.studioArt} aria-hidden="true">
+            <Image src="/project-previews/tile-studio.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 720px" />
           </div>
         </div>
       </section>}

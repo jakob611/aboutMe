@@ -10,7 +10,10 @@ import { submissionCopy } from "./submission-copy";
 
 export type ContentValue = string | boolean;
 export type ContentValues = Record<string, ContentValue>;
-const retiredFields = new Set(["home.scroll", "workshop.latest", "workshop.automatic", "workshop.manual", "workshop.reduced"]
+const retiredFields = new Set([
+  "home.scroll", "workshop.latest", "workshop.automatic", "workshop.manual", "workshop.reduced",
+  "home.playLabel", "home.playTitle", "home.playIntro", "home.playWorld", "home.playPaper",
+]
   .flatMap(key => [`en.${key}`, `sl.${key}`]));
 /** Read-time migration only. New publishes still reject retired/unknown fields. */
 export function migrateRetiredContentFields(input: unknown): unknown {
