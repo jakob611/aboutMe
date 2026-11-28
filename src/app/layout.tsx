@@ -13,7 +13,7 @@ import { siteConfig } from "@/lib/site";
 import { getLang } from "@/lib/lang";
 
 export const viewport: Viewport = {
-  themeColor: "#111513",
+  themeColor: "#1b1815",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,

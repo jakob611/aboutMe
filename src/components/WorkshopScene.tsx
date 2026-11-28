@@ -2,12 +2,12 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight, Braces, Blocks, Smartphone, Printer } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import styles from "./WorkshopScene.module.css";
 import { homeContentDefaults } from "@/lib/home-content-defaults";
 import { workshopSlides, workshopSubjects, type WorkshopProject, type WorkshopSubject } from "@/lib/workshop-slides";
+import { ProjectArtwork } from "./ProjectArtwork";
 
 const subjects = workshopSubjects;
 const icons = { web: Braces, android: Smartphone, lego: Blocks, "3d-printing": Printer };
@@ -50,17 +50,7 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
         </div>
       </div>
       <Link href={href} tabIndex={-1} aria-label={linkLabel} className={styles.art} data-subject={active}>
-        {project?.image ? <Image
-          key={project.key}
-          src={project.image.url}
-          alt=""
-          fill
-          unoptimized
-          sizes="(max-width: 639px) 100vw, 640px"
-          loading="eager"
-          fetchPriority={selected ? "auto" : "high"}
-          className={styles.projectImage}
-        /> : <svg
+        {project?.image ? <ProjectArtwork src={project.image.url} priority={!selected} /> : <svg
           viewBox="0 0 520 350"
           fill="none"
           aria-hidden="true"

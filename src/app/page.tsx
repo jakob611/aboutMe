@@ -56,26 +56,28 @@ export default async function HomePage() {
       </section>}
 
       {content.section("home.experiments") && <section id="playground" className={styles.experiments} aria-labelledby="home-play-heading">
-        <div className={styles.experimentIntro}>
-          <div>
-            <p className="section-label">{t("playLabel")}</p>
-            <h2 id="home-play-heading">{t("playTitle")}</h2>
+        <div className={styles.experimentContent}>
+          <div className={styles.experimentIntro}>
+            <div>
+              <p className="section-label">{t("playLabel")}</p>
+              <h2 id="home-play-heading">{t("playTitle")}</h2>
+            </div>
+            <p>{t("playIntro")}</p>
           </div>
-          <p>{t("playIntro")}</p>
-        </div>
-        <div className={styles.experimentLinks}>
-          <Link href="/play" prefetch={false}>
-            <div className={styles.studyArt} aria-hidden="true">
-              <Image src="/simulation/previews/coast.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 600px" />
-            </div>
-            <div className={styles.studyText}><span>{simulationCopy[lang].worldCategory}</span><strong>{t("playWorld")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
-          </Link>
-          <Link href="/play?scene=paper" prefetch={false}>
-            <div className={styles.studyArt} aria-hidden="true">
-              <Image src="/simulation/previews/paper.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 600px" />
-            </div>
-            <div className={styles.studyText}><span>{simulationCopy[lang].paperCategory}</span><strong>{t("playPaper")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
-          </Link>
+          <div className={styles.experimentLinks}>
+            <Link href="/play" prefetch={false}>
+              <div className={styles.studyArt} aria-hidden="true">
+                <Image src="/simulation/previews/coast.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 720px" />
+              </div>
+              <div className={styles.studyText}><span>{simulationCopy[lang].worldCategory}</span><strong>{t("playWorld")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
+            </Link>
+            <Link href="/play?scene=paper" prefetch={false}>
+              <div className={styles.studyArt} aria-hidden="true">
+                <Image src="/simulation/previews/paper.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 500px" />
+              </div>
+              <div className={styles.studyText}><span>{simulationCopy[lang].paperCategory}</span><strong>{t("playPaper")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
+            </Link>
+          </div>
         </div>
       </section>}
 
