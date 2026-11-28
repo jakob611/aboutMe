@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { useSiteContent } from "./SiteContentProvider";
+import { ProjectArtwork } from "./ProjectArtwork";
 import type { SourceVisibility } from "@/lib/project-media";
 
 export type Project = {
@@ -35,15 +35,8 @@ export function ProjectCard({ project, lang }: Props) {
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-2"
     >
       {project.coverImage && (
-        <div className="relative aspect-video overflow-hidden border-b border-border bg-bg-soft">
-          <Image
-            src={project.coverImage}
-            alt=""
-            fill
-            unoptimized
-            sizes="(max-width: 639px) 100vw, 576px"
-            className="object-contain"
-          />
+        <div className="relative aspect-[5/3] overflow-hidden border-b border-border">
+          <ProjectArtwork src={project.coverImage} />
         </div>
       )}
       <div className="flex grow flex-col p-5 sm:p-6">

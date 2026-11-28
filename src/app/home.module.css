@@ -57,9 +57,18 @@
 }
 
 .experiments {
+  --color-fg: #2d231b;
+  --color-fg-muted: #5f4f42;
+  --color-accent-2: #864b31;
+  --color-border: #d6c7b4;
+  color: var(--color-fg);
+  background: #f2e9da;
+}
+
+.experimentContent {
   max-width: 1280px;
   margin-inline: auto;
-  padding: 0 32px 64px;
+  padding: 64px 32px;
 }
 
 .experimentIntro {
@@ -67,9 +76,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: end;
   gap: 16px 40px;
-  padding-top: 32px;
-  margin-bottom: 24px;
-  border-top: 1px solid var(--color-border);
+  margin-bottom: 32px;
 }
 
 .experimentIntro h2 {
@@ -89,29 +96,28 @@
 
 .experimentLinks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
 }
 
 .experimentLinks > a {
   display: block;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
+  border-radius: 8px;
+  background: #fbf5ea;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .experimentLinks > a:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-2);
+  border-color: #9b755f;
+  background: #fff9ee;
 }
 
 .studyArt {
   position: relative;
-  aspect-ratio: 2 / 1;
-  min-height: 144px;
-  background: var(--color-bg-soft);
+  height: clamp(220px, 24vw, 360px);
+  background: #d6c7b4;
 }
 
 .studyArt img {
@@ -122,7 +128,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 16px;
-  padding: 16px;
+  padding: 16px 20px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -155,12 +161,21 @@
   .about {
     gap: 24px;
   }
+
+  .studyArt {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
 }
 
 @media (max-width: 639px) {
-  .experiments, .services {
+  .experimentContent, .services {
     padding-inline: 20px;
     padding-bottom: 48px;
+  }
+
+  .experimentContent {
+    padding-top: 48px;
   }
 
   .services {

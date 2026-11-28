@@ -89,7 +89,7 @@ export function Navbar({ lang, t, name }: Props) {
                 className={cn(
                   "flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
                   isCurrent(link.href)
-                    ? "bg-surface-2 text-fg"
+                    ? "bg-surface-2 text-accent-2"
                     : "text-fg-muted hover:bg-surface hover:text-fg",
                 )}
               >
