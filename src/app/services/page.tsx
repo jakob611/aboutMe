@@ -65,11 +65,9 @@ export default async function ServicesPage() {
         <Reveal>
           <p className="section-label mb-6">
             {content.text(lang, "copy.3.1")}
-            <span className="text-[color:var(--color-accent-2)]">/ 03</span>
           </p>
           <h1 className="display-title max-w-4xl">
             {t.services.title}
-            <span className="text-[color:var(--color-accent-2)]">.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.services.subtitle}

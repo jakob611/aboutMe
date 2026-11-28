@@ -105,42 +105,10 @@ main[tabindex="-1"]:focus {
   transform: translateY(0);
 }
 
-.mesh-bg {
-  background:
-    radial-gradient(
-      ellipse at 80% 0%,
-      rgba(165, 201, 186, 0.035),
-      transparent 55%
-    ),
-    var(--color-bg);
-}
-
 .glass,
 .surface-panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-}
-
-.grain::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.013;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
-}
-
-.page-fade {
-  animation: pageFade 0.35s ease-out both;
-}
-
-@keyframes pageFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 .text-gradient {
@@ -152,9 +120,9 @@ main[tabindex="-1"]:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 8px;
   min-height: 44px;
-  padding: 0.8rem 1.2rem;
+  padding: 12px 16px;
   border: 1px solid transparent;
   border-radius: 8px;
   font-size: 0.875rem;
@@ -162,9 +130,8 @@ main[tabindex="-1"]:focus {
   line-height: 1.25;
   text-align: center;
   transition:
-    transform 180ms ease,
-    background 180ms ease,
-    border-color 180ms ease;
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 .btn-primary {
@@ -176,7 +143,6 @@ main[tabindex="-1"]:focus {
 .btn-primary:hover:not(:disabled) {
   background: #d6e1d8;
   border-color: #d6e1d8;
-  transform: translateY(-1px);
 }
 
 .btn-ghost {
@@ -248,20 +214,18 @@ main[tabindex="-1"]:focus {
 .section-label {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 8px;
   color: var(--color-fg-muted);
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  line-height: 1.54;
 }
 
 .display-title {
-  font-size: clamp(3rem, 6vw, 5.75rem);
+  font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.055em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 .section-rule {
@@ -296,102 +260,49 @@ main[tabindex="-1"]:focus {
 /* The home page keeps a reading column beside a small interactive sketchbook. */
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: clamp(2.5rem, 5vw, 5rem);
+  gap: clamp(2rem, 4vw, 4rem);
   max-width: 1280px;
-  min-height: 720px;
   margin-inline: auto;
-  padding: 4.5rem 2rem 5rem;
+  padding: 64px 32px 80px;
 }
 
-.home-hero-copy,
-.home-hero-visual {
+.home-hero-copy {
   min-width: 0;
 }
 
 .hero-eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.7rem;
-  margin-bottom: 2rem;
-  color: var(--color-fg-muted);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.status-mark {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-accent-2);
-}
-
-.hero-eyebrow-divider {
-  color: var(--color-border-strong);
-  font-size: 0.875rem;
-  letter-spacing: 0;
+  margin-bottom: 16px;
 }
 
 .home-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 6.5vw, 6rem);
+  font-size: clamp(3rem, 5.2vw, 4.5rem);
   font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.06em;
-}
-
-.home-hero-title > span {
-  display: block;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .hero-title-accent {
   color: var(--color-accent-2);
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.055em;
 }
 
 .home-hero-intro {
-  max-width: 36rem;
-  margin-top: 1.8rem;
+  max-width: 30rem;
+  margin-top: 24px;
   color: var(--color-fg-muted);
-  font-size: clamp(1rem, 1.35vw, 1.1rem);
-  line-height: 1.85;
-}
-
-.hero-scroll {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 2.4rem;
-  color: var(--color-fg-muted);
-  font-size: 0.75rem;
-  line-height: 1.7;
-  transition: color 160ms ease;
-}
-
-.hero-scroll:hover {
-  color: var(--color-fg);
-}
-
-.home-hero-visual {
-  position: relative;
-  width: 100%;
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.65;
 }
 
 .home-work,
-.home-services,
 .home-about {
   max-width: 1280px;
   margin-inline: auto;
-  padding: clamp(4rem, 7vw, 7rem) 2rem;
+  padding: 80px 32px;
 }
 
 .section-heading-row {
@@ -528,28 +439,18 @@ main[tabindex="-1"]:focus {
   line-height: 1.8;
 }
 
-/* A little depth on cards, without bringing back the neon treatment. */
 .card,
-.project-card,
 .interactive-card,
 .service-preview {
   transition:
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    box-shadow 320ms ease,
-    background 220ms ease;
-}
-
-.project-card-arrow,
-.service-preview > svg {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 160ms ease,
+    background-color 160ms ease;
 }
 
 .service-preview > svg {
   margin-top: auto;
 }
 
-.project-card:focus-visible,
 .interactive-card:focus-visible,
 .interactive-card:focus-within,
 .service-preview:focus-visible {
@@ -559,41 +460,15 @@ main[tabindex="-1"]:focus {
 
 @media (any-hover: hover) and (any-pointer: fine) {
   .card:hover,
-  .project-card:hover,
   .interactive-card:hover,
   .service-preview:hover {
-    border-color: var(--color-accent-2);
+    border-color: var(--color-border-strong);
     background: var(--color-surface-2);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .project-card:focus-visible .project-card-arrow,
-  .service-preview:focus-visible > svg,
   .link-arrow:focus-visible > svg {
-    transform: translate(2px, -2px);
-  }
-}
-
-@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card:hover,
-  .project-card:hover,
-  .interactive-card:hover,
-  .service-preview:hover {
-    transform: translate3d(0, -6px, 0);
-    border-color: rgba(165, 201, 186, 0.38);
-    box-shadow:
-      0 22px 44px -28px rgba(0, 0, 0, 0.72),
-      0 0 0 1px rgba(165, 201, 186, 0.04);
-  }
-
-  .project-card:hover img {
-    transform: scale(1.055);
-  }
-
-  .project-card:hover .project-card-arrow,
-  .project-card:focus-visible .project-card-arrow,
-  .service-preview:hover > svg {
     transform: translate(2px, -2px);
   }
 }
@@ -609,190 +484,6 @@ main[tabindex="-1"]:focus {
 .home-about-grid p {
   color: var(--color-fg-muted);
   line-height: 1.85;
-}
-
-/* SVG layers remain present at first paint, without depending on JavaScript. */
-.sketchbook {
-  position: relative;
-  overflow: hidden;
-  padding: 1.5rem;
-  border: 1px solid #38443b;
-  border-radius: 14px;
-  background: #171e19;
-  box-shadow: 0 20px 70px -45px rgba(0, 0, 0, 0.65);
-}
-
-.sketchbook::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    300px circle at var(--spot-x, 70%) var(--spot-y, 25%),
-    rgba(165, 201, 186, 0.06),
-    transparent 70%
-  );
-  transition: opacity 220ms ease;
-}
-
-.sketchbook > * {
-  position: relative;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .sketchbook:hover::before {
-    opacity: 1;
-  }
-}
-
-.sketchbook-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  color: var(--color-fg-muted);
-  font-size: 0.625rem;
-  line-height: 1.6;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.sketchbook-topline > :last-child {
-  color: var(--color-accent-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.sketchbook-art {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.48;
-  margin-block: 1.25rem;
-  overflow: hidden;
-  border: 1px solid rgba(165, 201, 186, 0.08);
-  border-radius: 7px;
-  background-color: #141b16;
-  background-image:
-    linear-gradient(rgba(165, 201, 186, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(165, 201, 186, 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.sketchbook-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.sketch-layer {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 400ms ease,
-    visibility 400ms ease;
-}
-
-.sketch-web {
-  opacity: 1;
-  visibility: visible;
-}
-
-[data-subject="android"] .sketch-web,
-[data-subject="lego"] .sketch-web {
-  opacity: 0;
-  visibility: hidden;
-}
-
-[data-subject="android"] .sketch-android,
-[data-subject="lego"] .sketch-lego {
-  opacity: 1;
-  visibility: visible;
-}
-
-.sketchbook-switch {
-  display: flex;
-  gap: 0.35rem;
-  padding: 0.3rem;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg-soft);
-}
-
-.sketchbook-switch button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  flex: 1;
-  min-width: 0;
-  min-height: 36px;
-  padding: 0.5rem 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  color: var(--color-fg-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  transition:
-    color 180ms ease,
-    background 180ms ease;
-}
-
-.sketchbook-switch button:hover {
-  color: var(--color-fg);
-}
-
-.sketchbook-switch button[aria-pressed="true"] {
-  color: var(--color-bg);
-  background: var(--color-fg);
-}
-
-.sketchbook-caption {
-  min-height: 112px;
-  padding-top: 1.35rem;
-}
-
-.sketchbook-caption h2 {
-  margin-bottom: 0.5rem;
-  color: var(--color-fg);
-  font-size: 1.2rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.025em;
-}
-
-.sketchbook-caption p {
-  color: var(--color-fg-muted);
-  font-size: 0.8125rem;
-  line-height: 1.75;
-}
-
-.sketchbook-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.5rem;
-  padding-block: 0.25rem;
-  color: var(--color-fg);
-  font-size: 0.75rem;
-  line-height: 1.6;
-}
-
-.sketchbook-link:hover {
-  color: var(--color-accent-2);
-}
-
-.sketch-trace {
-  stroke-dasharray: 800;
-  stroke-dashoffset: 800;
-  animation: sketchTrace 1.8s ease-out 150ms both;
-}
-
-@keyframes sketchTrace {
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 ::-webkit-scrollbar {
@@ -826,26 +517,14 @@ main[tabindex="-1"]:focus {
 @media (max-width: 1023px) {
   .home-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 3rem;
-    min-height: 0;
-    padding-block: 3.5rem 4rem;
+    gap: 40px;
+    padding-block: 48px 64px;
   }
 
-  .home-hero-copy {
-    max-width: 44rem;
-  }
-
-  .home-hero-title {
-    font-size: clamp(3.2rem, 10vw, 6rem);
-  }
-
-  .home-hero-visual {
-    max-width: 39rem;
+  .home-hero > * {
+    width: 100%;
+    max-width: 40rem;
     margin-inline: auto;
-  }
-
-  .hero-scroll {
-    margin-top: 1.5rem;
   }
 
   .home-about-grid {
@@ -856,23 +535,20 @@ main[tabindex="-1"]:focus {
 @media (max-width: 639px) {
   .home-hero,
   .home-work,
-  .home-services,
   .home-about {
-    padding-inline: 1.25rem;
+    padding-inline: 20px;
   }
 
   .home-hero {
-    padding-top: 2.5rem;
+    padding-block: 32px 56px;
   }
 
-  .hero-eyebrow {
-    margin-bottom: 1.5rem;
-    font-size: 0.625rem;
-    letter-spacing: 0.08em;
+  .home-about {
+    padding-block: 56px;
   }
 
   .home-hero-title {
-    font-size: clamp(3.15rem, 12vw, 4.75rem);
+    font-size: clamp(2.25rem, 10vw, 3.25rem);
   }
 
   .home-empty-work,
@@ -886,20 +562,7 @@ main[tabindex="-1"]:focus {
   }
 
   .section-heading-row {
-    margin-bottom: 1.75rem;
-  }
-
-  .sketchbook {
-    padding: 1rem;
-    border-radius: 10px;
-  }
-
-  .sketchbook-art {
-    margin-block: 1rem;
-  }
-
-  .sketchbook-caption {
-    min-height: 124px;
+    margin-bottom: 24px;
   }
 }
 
@@ -917,17 +580,6 @@ main[tabindex="-1"]:focus {
     scroll-behavior: auto !important;
   }
 
-  .sketch-trace {
-    stroke-dashoffset: 0;
-    animation: none !important;
-  }
-
-  .sketchbook::before {
-    display: none;
-  }
-
-  .card:hover,
-  .btn-primary:hover:not(:disabled),
   .link-arrow:hover > svg {
     transform: none;
   }

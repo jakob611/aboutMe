@@ -32,30 +32,22 @@ export async function Footer({ lang, t }: Props) {
   ].filter((profile) => isProfile(profile.url));
 
   return (
-    <footer className="relative z-10 mt-20 border-t border-white/10">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:px-8 md:grid-cols-12 md:py-20">
+    <footer className="relative z-10 mt-12 border-t border-border">
+      <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-12 md:py-12">
         <div className="md:col-span-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-3 text-2xl font-medium tracking-[-0.04em]"
+            className="inline-flex items-center gap-2 text-lg font-medium"
           >
-            <BrandLogo size={44} />
-            <span>
-              {content.profile().name}
-              <span
-                aria-hidden="true"
-                className="text-[color:var(--color-accent-2)]"
-              >
-                .
-              </span>
-            </span>
+            <BrandLogo size={32} />
+            <span>{content.profile().name}</span>
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[color:var(--color-fg-muted)]">
             {content.text(lang, "copy.1.5")}
           </p>
         </div>
         <div className="md:col-span-3">
-          <h2 className="section-label mb-5">
+          <h2 className="mb-3 text-sm font-medium">
             {content.text(lang, "copy.1.6")}
           </h2>
           <ul className="space-y-3 text-sm text-[color:var(--color-fg-muted)]">
@@ -80,7 +72,7 @@ export async function Footer({ lang, t }: Props) {
           </ul>
         </div>
         <div className="md:col-span-3">
-          <h2 className="section-label mb-5">
+          <h2 className="mb-3 text-sm font-medium">
             {content.text(lang, "copy.1.7")}
           </h2>
           <ul className="space-y-3 text-sm text-[color:var(--color-fg-muted)]">

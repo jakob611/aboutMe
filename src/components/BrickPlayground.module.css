@@ -19,6 +19,6 @@
 .actions button:disabled { opacity: .3; }
 .playground button:focus-visible { outline: 2px solid #343b32; outline-offset: 0; }
 .hint, .count { font-size: .7rem; line-height: 1.7; margin-top: .65rem; max-width: 30rem; }
-.count { font-family: ui-monospace, monospace; opacity: .7; }
+.count { font-family: ui-monospace, monospace; color: #52594d; }
 @media (max-width: 400px) { .playground { padding: 1.2rem 1rem; } .palette button { width: 40px; } .controls { gap: .25rem; } }
 @media (prefers-reduced-motion: reduce) { .brick { animation: none; } .tile { transition: none; } }

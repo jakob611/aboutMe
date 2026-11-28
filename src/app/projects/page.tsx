@@ -44,12 +44,11 @@ export default async function ProjectsPage({ searchParams }: Props) {
   }
 
   return (
-    <section className="pt-14 pb-24 sm:pt-20">
+    <section className="pt-12 pb-16 sm:pt-16">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className="max-w-3xl">
             <p className="section-label mb-5">
-              01 /{" "}
               {content.text(lang, "projects.eyebrow")}
             </p>
             <h1 className="display-title">{t.projects.title}</h1>

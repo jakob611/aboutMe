@@ -60,12 +60,10 @@ export default async function DonatePage() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <p className="section-label mb-6">
-            {content.text(lang, "copy.6.10")}{" "}
-            <span className="text-[color:var(--color-accent-2)]">/ 06</span>
+            {content.text(lang, "copy.6.10")}
           </p>
           <h1 className="display-title max-w-4xl">
             {t.donate.title}
-            <span className="text-[color:var(--color-accent-2)]">.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.donate.subtitle}

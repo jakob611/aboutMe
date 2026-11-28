@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Braces, Blocks, Smartphone, Printer } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
-import { createWorkshopRotation } from "./workshop-rotation";
 import styles from "./WorkshopScene.module.css";
 import { homeContentDefaults } from "@/lib/home-content-defaults";
 import { workshopSlides, workshopSubjects, type WorkshopProject, type WorkshopSubject } from "@/lib/workshop-slides";
@@ -14,69 +14,57 @@ const icons = { web: Braces, android: Smartphone, lego: Blocks, "3d-printing": P
 const noProjects: WorkshopProject[] = [];
 
 export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lang; projects?: WorkshopProject[]; copy?: Record<string, string> }) {
-  const [selection, setSelection] = useState<{index: number; previous: WorkshopSubject | null}>({index: 0, previous: null});
-  const [paused, setPaused] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const rotation = useRef<ReturnType<typeof createWorkshopRotation> | null>(null);
   const id = useId().replace(/:/g, "");
   const t = (key: string) => copy?.["workshop." + key] ?? homeContentDefaults[lang]["workshop." + key] ?? "";
   const slides = workshopSlides(projects);
-  const slot = slides[selection.index % subjects.length];
+  const [selected, setSelected] = useState<WorkshopSubject>();
+  const lead = slides.find(slide => slide.project?.image) ?? slides.find(slide => slide.project) ?? slides[0];
+  const slot = slides.find(slide => slide.subject === selected) ?? lead;
   const project = slot.project;
   const active = slot.subject;
-  const previous = selection.previous;
   const href = project?.href ?? "/projects?category=" + active;
   const linkLabel = project ? t("project") + ": " + project.title : t("link") + ": " + t(active + ".label");
-  useEffect(() => {
-    if (!root.current) return;
-    const controller = createWorkshopRotation(root.current, () => {
-      setSelection(scene => {
-        return {index: (scene.index + 1) % subjects.length, previous: subjects[scene.index % subjects.length]};
-      });
-    }, value => {
-      setPaused(value);
-    }, {
-      preference: window.matchMedia("(prefers-reduced-motion: reduce)"),
-      page: document, viewportHeight: window.innerHeight,
-      setTimer: (callback, milliseconds) => setTimeout(callback, milliseconds),
-      clearTimer: timer => clearTimeout(timer),
-      createObserver: "IntersectionObserver" in window ? callback => new IntersectionObserver(callback, {threshold: 0.15}) : undefined,
-    });
-    rotation.current = controller;
-    return () => { controller.destroy(); rotation.current = null; };
-  }, [projects]);
-  const selectSubject = (subject: WorkshopSubject) => {
-    rotation.current?.setPaused(true);
-    setSelection({index: subjects.indexOf(subject), previous: active});
-  };
-  const layerState = (subject: WorkshopSubject) => subject === active ? "active" : subject === previous ? "previous" : "idle";
-  const followPointer = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty(
-      "--spot-x",
-      event.clientX - rect.left + "px",
-    );
-    event.currentTarget.style.setProperty(
-      "--spot-y",
-      event.clientY - rect.top + "px",
-    );
-  };
+  const layerState = (subject: WorkshopSubject) => subject === active ? "active" : "idle";
 
   return (
-    <div ref={root} className={`sketchbook ${styles.book}`} onPointerMove={followPointer} onFocusCapture={() => rotation.current?.setPaused(true)}>
-      <div className="sketchbook-topline">
-        <span className="section-label">{t("label")}</span>
-        <span className="sketchbook-counter" aria-hidden="true">
-          {String((selection.index % subjects.length) + 1).padStart(2, "0")} / {String(subjects.length).padStart(2, "0")}
-        </span>
+    <section className={styles.book} aria-labelledby={`${id}-title`}>
+      <div className={styles.header}>
+        <h2 id={`${id}-title`}>{t("label")}</h2>
+        <div className={styles.switcher} role="group" aria-label={t("hint")}>
+          {subjects.map((subject) => {
+            const Icon = icons[subject];
+            return (
+              <button
+                key={subject}
+                type="button"
+                data-workshop-subject={subject}
+                aria-pressed={active === subject}
+                aria-controls={`${id}-project`}
+                onClick={() => setSelected(subject)}
+              >
+                <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                {t(subject + ".label")}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <Link href={href} aria-label={linkLabel} className={`sketchbook-art ${styles.artLink}`} data-subject={active}>
-        {project?.image ? <img key={project.key} src={project.image.url} alt={project.image.caption || project.title} width={960} height={640} className={styles.projectImage} /> : <svg
+      <Link href={href} tabIndex={-1} aria-label={linkLabel} className={styles.art} data-subject={active}>
+        {project?.image ? <Image
+          key={project.key}
+          src={project.image.url}
+          alt=""
+          fill
+          unoptimized
+          sizes="(max-width: 639px) 100vw, 640px"
+          loading="eager"
+          fetchPriority={selected ? "auto" : "high"}
+          className={styles.projectImage}
+        /> : <svg
           viewBox="0 0 520 350"
           fill="none"
           aria-hidden="true"
-          className="sketchbook-svg"
+          className={styles.sketch}
         >
           <defs>
             <pattern
@@ -107,9 +95,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
           />
           <g className={styles.layer} data-scene="web" data-state={layerState("web")}>
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m99 76 329-8-12 210-329 8Z"
               fill="#0b0e0e"
               stroke="#61736e"
@@ -139,17 +124,11 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
             />
             <path d="m116 205 65-2-1 19-65 2Z" fill="#9cc8b9" />
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m277 133 113-3-6 93-113 3Z"
               fill={`url(#${id}-pane)`}
               stroke="#576b61"
             />
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m281 202 23-21 20 8 25-37 29 27"
               stroke="#a8c9b5"
               strokeWidth="2"
@@ -163,7 +142,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               strokeLinecap="round"
             />
             <path
-              className="sketch-trace"
               d="M73 184H50v-64h27M439 168h28v62h-29"
               stroke="#c1aa80"
               strokeWidth="1.5"
@@ -175,9 +153,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
           <g className={styles.layer} data-scene="android" data-state={layerState("android")}>
             <g transform="translate(186 34) rotate(8 76 140)">
               <rect
-                className={styles.drawOutline}
-                data-workshop-outline=""
-                pathLength="1"
                 width="153"
                 height="282"
                 rx="25"
@@ -202,9 +177,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               <circle cx="33" cy="51" r="11" stroke="#a7bcad" />
               <path d="M29 51h8m-4-4v8" stroke="#a7bcad" />
               <path
-                className={styles.drawOutline}
-                data-workshop-outline=""
-                pathLength="1"
                 d="M22 88h86m-86 13h59"
                 stroke="#e6e3d8"
                 strokeWidth="5"
@@ -219,9 +191,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
                 fill="#34483d"
               />
               <path
-                className={styles.drawOutline}
-                data-workshop-outline=""
-                pathLength="1"
                 d="M32 181v-12m15 12v-24m15 24v-18m15 18v-39m15 39v-29m15 29v-45m15 45v-34"
                 stroke="#b6cda9"
                 strokeWidth="6"
@@ -241,7 +210,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               />
             </g>
             <path
-              className="sketch-trace"
               d="M134 116h-32v74h38m234-9h36V99h-34"
               stroke="#a89dc0"
               strokeWidth="1.5"
@@ -260,9 +228,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               opacity=".5"
             />
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m114 212 125-67 154 64-125 70Z"
               fill="#a99571"
               stroke="#d4c29d"
@@ -278,9 +243,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               stroke="#9c9273"
             />
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m149 157 93-50 111 46-93 52Z"
               fill="#85a891"
               stroke="#b8ccad"
@@ -296,9 +258,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               stroke="#8aa787"
             />
             <path
-              className={styles.drawOutline}
-              data-workshop-outline=""
-              pathLength="1"
               d="m208 98 60-33 75 31-60 34Z"
               fill="#b1a8c8"
               stroke="#d7cde7"
@@ -326,7 +285,6 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
               <ellipse cx="294" cy="106" rx="16" ry="7" />
             </g>
             <path
-              className="sketch-trace"
               d="M121 133H80v86m324-59h31v79"
               stroke="#a4bba8"
               strokeDasharray="3 6"
@@ -336,7 +294,7 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
           </g>
           <g className={styles.layer} data-scene="3d-printing" data-state={layerState("3d-printing")} strokeLinejoin="round" strokeLinecap="round">
             <ellipse cx="266" cy="305" rx="147" ry="15" fill="#070c09" opacity=".5" />
-            <path className={styles.drawOutline} data-workshop-outline="" pathLength="1" d="M138 273V61h239v212M157 268V79h201v189" stroke="#758d7d" strokeWidth="7" />
+            <path d="M138 273V61h239v212M157 268V79h201v189" stroke="#758d7d" strokeWidth="7" />
             <path d="M138 61h239" stroke="#b5c8b4" strokeWidth="3" />
             <path d="M148 119h220" stroke="#51695b" strokeWidth="9" />
             <path d="M168 94v161m177-161v161" stroke="#a3b6a2" strokeWidth="2" />
@@ -344,14 +302,14 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
             <circle cx="240" cy="120" r="7" stroke="#829e8c" />
             <path d="M250 142h13l-4 12h-5Z" fill="#d4b88a" stroke="#e3cba7" />
             <path d="M256 154v27" stroke="#d4b88a" strokeWidth="1.5" strokeDasharray="3 4" />
-            <path className={styles.drawOutline} data-workshop-outline="" pathLength="1" d="m139 264 181-18 63 35-181 21Z" fill="#384b40" stroke="#a0b59d" />
+            <path d="m139 264 181-18 63 35-181 21Z" fill="#384b40" stroke="#a0b59d" />
             <path d="m139 264 63 38v10l-63-38Zm63 38 181-21v10l-181 21Z" fill="#1e3025" stroke="#718c76" />
             <path d="m219 252 41-22 38 16-41 24Z" fill="#c2ae8a" stroke="#dfccaa" />
             <path d="m219 252 38 18v-62l-38-17Z" fill="#756b50" stroke="#b7a27d" />
             <path d="m257 270 41-24v-62l-41 24Z" fill="#9b8a68" stroke="#d0ba93" />
             <path d="m219 191 41-22 38 15-41 24Z" fill="#cbb894" stroke="#e2d1af" />
             <path d="m220 202 37 17 40-23m-77 18 37 17 40-23m-77 18 37 17 40-23m-77 18 37 17 40-23" stroke="#e2c89a" opacity=".45" />
-            <path className={styles.drawOutline} data-workshop-outline="" pathLength="1" d="M248 104V74c0-27 45-37 73-19" stroke="#a3b7a3" strokeWidth="2" />
+            <path d="M248 104V74c0-27 45-37 73-19" stroke="#a3b7a3" strokeWidth="2" />
             <circle cx="388" cy="78" r="24" fill="#293d30" stroke="#8aa38e" />
             <circle cx="388" cy="78" r="8" fill="#131e16" stroke="#8aa38e" />
             <path d="M325 55c23 17 24 31 39 29" stroke="#a3b7a3" strokeWidth="2" />
@@ -366,39 +324,21 @@ export function WorkshopScene({ lang, projects = noProjects, copy }: { lang: Lan
           />
         </svg>}
       </Link>
-      <div className={`sketchbook-switch ${styles.switcher}`} role="group" aria-label={t("hint")}>
-        {subjects.map((subject) => {
-          const Icon = icons[subject];
-          return (
-            <button
-              key={subject}
-              type="button"
-              data-workshop-subject={subject}
-              aria-pressed={active === subject}
-              onClick={() => selectSubject(subject)}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {t(subject + ".label")}
-            </button>
-          );
-        })}
+      <div className={styles.details} id={`${id}-project`}>
+        <div className={styles.captions} aria-live="polite">
+          {slides.map(slide => <div key={slide.subject} className={styles.info} data-state={layerState(slide.subject)}>
+            <h3>{slide.project?.title ?? t(slide.subject + ".title")}</h3>
+            <p className={styles.summary}>{slide.project?.summary ?? t(slide.subject + ".description")}</p>
+            {slide.project?.image?.caption && <p className={styles.imageCaption}>{slide.project.image.caption}</p>}
+          </div>)}
+        </div>
+        <div className={styles.actions}>
+          <Link href={href} aria-label={linkLabel}>{project ? t("project") : t("link")}<ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" /></Link>
+          {project?.linkUrl && <a href={project.linkUrl} target="_blank" rel="noreferrer">{t("visit")}<ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" /></a>}
+          {project?.repoUrl && !project.closed && <a href={project.repoUrl} target="_blank" rel="noreferrer">{t("code")}<ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" /></a>}
+          {project?.closed && <span className={styles.closed}>{t("closed")}</span>}
+        </div>
       </div>
-      <div className={styles.rotationControls}>
-        <span className={styles.motionHint}>{paused ? t("manual") : t("automatic")}</span>
-        <span className={styles.reducedHint}>{t("reduced")}</span>
-      </div>
-      {project && <p className={styles.imageCaption}>{project.image?.caption || ""}</p>}
-      <div className={"sketchbook-caption " + styles.captions}>
-        {slides.map(slide => <div key={slide.subject} className={styles.caption} data-state={layerState(slide.subject)} aria-hidden={slide.subject !== active}>
-          <h2>{slide.project?.title ?? t(slide.subject + ".title")}</h2><p className={slide.project ? styles.summary : undefined}>{slide.project?.summary ?? t(slide.subject + ".description")}</p>
-        </div>)}
-      </div>
-      <div className={styles.actions}>
-        <Link href={href} className="sketchbook-link" aria-label={linkLabel}>{project ? t("project") : t("link")}<ArrowUpRight size={16} /></Link>
-        {project?.linkUrl && <a href={project.linkUrl} target="_blank" rel="noreferrer" className="sketchbook-link">{t("visit")}<ArrowUpRight size={14} /></a>}
-        {project?.repoUrl && !project.closed && <a href={project.repoUrl} target="_blank" rel="noreferrer" className="sketchbook-link">{t("code")}<ArrowUpRight size={14} /></a>}
-        {project?.closed && <span className={styles.closed}>{t("closed")}</span>}
-      </div>
-    </div>
+    </section>
   );
 }

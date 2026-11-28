@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** Server HTML stays readable; motion is prepared only after hydration. */
-export function Reveal({ children, className, delay = 0, y = 30 }: Props) {
+export function Reveal({ children, className, delay = 0, y = 8 }: Props) {
   const elementRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

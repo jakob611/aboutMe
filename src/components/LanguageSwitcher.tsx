@@ -9,6 +9,8 @@ type Props = { lang: Lang; label: string };
 
 export function LanguageSwitcher({ lang, label }: Props) {
   const next: Lang = lang === "en" ? "sl" : "en";
+  const code = next.toUpperCase();
+  const switchLabel = lang === "sl" ? `Preklopi jezik: ${label}` : `Switch language to ${label}`;
   const toggle = () => {
     const target = languageNavigation(window.location.href, next);
     window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
@@ -24,16 +26,12 @@ export function LanguageSwitcher({ lang, label }: Props) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={
-        lang === "sl"
-          ? `Preklopi jezik: ${label}`
-          : `Switch language to ${label}`
-      }
+      aria-label={`${code} · ${switchLabel}`}
       title={label}
-      className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-[color:var(--color-fg-muted)] transition-colors hover:text-[color:var(--color-fg)] disabled:opacity-50"
+      className="inline-flex h-11 items-center gap-2 rounded-lg px-2 text-xs font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
     >
-      <Languages aria-hidden="true" size={14} />
-      <span>{next.toUpperCase()}</span>
+      <Languages aria-hidden="true" size={16} strokeWidth={1.5} />
+      <span>{code}</span>
     </button>
   );
 }
