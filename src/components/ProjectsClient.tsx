@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { ProjectCard, type Project } from "@/components/ProjectCard";
-import { Reveal } from "@/components/Reveal";
 import type { Lang } from "@/lib/i18n";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { cn } from "@/lib/utils";
@@ -72,80 +71,77 @@ export function ProjectsClient({
   };
   return (
     <>
-      <Reveal>
-        <div className="mt-10 flex flex-col gap-6 border-y border-white/10 py-5 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            className="flex flex-wrap gap-1"
-            role="group"
-            aria-label={content.text(lang, "projects.categoryLabel")}
-          >
-            {CATEGORIES.map((category) => (
-              <button
-                type="button"
-                key={category}
-                aria-pressed={active === category}
-                onClick={() => selectCategory(category)}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-                  active === category
-                    ? "bg-[color:var(--color-fg)] text-[color:var(--color-bg)]"
-                    : "text-[color:var(--color-fg-muted)] hover:bg-white/5 hover:text-[color:var(--color-fg)]",
-                )}
-              >
-                {labels[category]}
-                <span className="font-mono text-[10px] opacity-60">
-                  {category === "all"
-                    ? projects.length
-                    : projects.filter(
-                        (project) => categoryOf(project) === category,
-                      ).length}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="relative w-full lg:max-w-64" role="search">
-            <label htmlFor="project-search" className="sr-only">
-              {content.text(lang, "projects.searchLabel")}
-            </label>
-            <Search
-              size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-fg-muted)]"
-              aria-hidden="true"
-            />
-            <input
-              id="project-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={content.text(lang, "projects.searchPlaceholder")}
-              className="input !py-2 !pl-9 !pr-9 text-sm"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label={content.text(lang, "projects.clearSearch")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[color:var(--color-fg-muted)] hover:text-white"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+      <div className="mt-8 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex flex-wrap gap-1"
+          role="group"
+          aria-label={content.text(lang, "projects.categoryLabel")}
+        >
+          {CATEGORIES.map((category) => (
+            <button
+              type="button"
+              key={category}
+              aria-pressed={active === category}
+              onClick={() => selectCategory(category)}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm transition-colors",
+                active === category
+                  ? "bg-surface-2 text-accent-2"
+                  : "text-fg-muted hover:bg-surface hover:text-fg",
+              )}
+            >
+              {labels[category]}
+              <span className="text-xs tabular-nums">
+                {category === "all"
+                  ? projects.length
+                  : projects.filter(
+                      (project) => categoryOf(project) === category,
+                    ).length}
+              </span>
+            </button>
+          ))}
         </div>
-      </Reveal>
+        <div className="relative w-full lg:max-w-64" role="search">
+          <label htmlFor="project-search" className="sr-only">
+            {content.text(lang, "projects.searchLabel")}
+          </label>
+          <Search
+            size={16}
+            strokeWidth={1.5}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--color-fg-muted)]"
+            aria-hidden="true"
+          />
+          <input
+            id="project-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={content.text(lang, "projects.searchPlaceholder")}
+            className="input !py-2 !pl-9 !pr-12 text-sm [&::-webkit-search-cancel-button]:hidden"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={content.text(lang, "projects.clearSearch")}
+              className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-fg-muted hover:text-fg"
+            >
+              <X size={16} strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
       <p
-        className="my-5 font-mono text-[11px] text-[color:var(--color-fg-muted)]"
+        className="my-5 text-sm text-fg-muted tabular-nums"
         role="status"
         aria-live="polite"
       >
         {content.text(lang, "projects.showing").replaceAll("{shown}", String(filtered.length)).replaceAll("{total}", String(projects.length))}
       </p>
       {filtered.length ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project, index) => (
-            <Reveal key={project.id} delay={Math.min(index * 0.04, 0.2)}>
-              <ProjectCard project={project} lang={lang} />
-            </Reveal>
+        <div className={cn("grid gap-6", filtered.length === 1 ? "max-w-xl" : "sm:grid-cols-2 lg:grid-cols-3")}>
+          {filtered.map((project) => (
+            <ProjectCard key={project.id} project={project} lang={lang} />
           ))}
         </div>
       ) : (

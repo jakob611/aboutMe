@@ -20,18 +20,13 @@ export function Navbar({ lang, t, name }: Props) {
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const links = [
-    { href: "/", label: t.nav.home },
     { href: "/projects", label: t.nav.projects },
     { href: "/play", label: content.text(lang, "home.playNav") },
     { href: "/about", label: t.nav.about },
     { href: "/services", label: t.nav.services },
-    { href: "/files", label: t.nav.files },
-    { href: "/donate", label: t.nav.donate },
   ];
   const isCurrent = (href: string) =>
-    href === "/"
-      ? pathname === "/"
-      : pathname === href || pathname.startsWith(href + "/");
+    pathname === href || pathname.startsWith(href + "/");
   useEffect(
     () =>
       synchronizeDocumentLanguage(lang, {
@@ -66,20 +61,21 @@ export function Navbar({ lang, t, name }: Props) {
     <header
       ref={headerRef}
       onKeyDown={handleKeyDown}
-      className="sticky top-0 z-50 border-b border-white/[0.08] bg-[color:var(--color-bg)]/90 backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-border bg-bg"
     >
       <nav
         aria-label={content.text(lang, "copy.0.1")}
-        className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8"
+        className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-5 sm:px-8"
       >
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="group flex shrink-0 items-center gap-3"
+          className="flex min-w-0 items-center gap-2"
           aria-label={`${name} — ${t.nav.home}`}
+          aria-current={pathname === "/" ? "page" : undefined}
         >
-          <BrandLogo />
-          <span className="hidden text-sm font-medium tracking-tight sm:inline">
+          <BrandLogo size={32} />
+          <span className="hidden truncate text-sm font-medium min-[370px]:inline">
             {name}
           </span>
         </Link>
@@ -91,35 +87,29 @@ export function Navbar({ lang, t, name }: Props) {
                 prefetch={link.href === "/play" ? false : undefined}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 className={cn(
-                  "relative block rounded-md px-3 py-2 text-[13px] transition-colors",
+                  "flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
                   isCurrent(link.href)
-                    ? "bg-white/[0.05] text-[color:var(--color-fg)]"
-                    : "text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)]",
+                    ? "bg-surface-2 text-fg"
+                    : "text-fg-muted hover:bg-surface hover:text-fg",
                 )}
               >
                 {link.label}
-                {isCurrent(link.href) && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 -bottom-1 h-px bg-[color:var(--color-accent-2)]"
-                  />
-                )}
               </Link>
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <LanguageSwitcher lang={lang} label={t.common.switchLang} />
           <Link
             href="/contact"
             onClick={() => setOpen(false)}
-            className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-white/15 px-3 py-2 text-xs font-medium transition-colors hover:border-white/35 sm:px-3.5"
+            aria-current={pathname === "/contact" ? "page" : undefined}
+            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong px-3 text-xs font-medium transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:text-sm"
           >
             <span className="sm:hidden">{t.nav.contact}</span>
             <span className="hidden sm:inline">
               {content.text(lang, "copy.0.2")}
             </span>
-            <ArrowUpRight aria-hidden="true" size={14} />
           </Link>
           <button
             ref={toggleRef}
@@ -130,14 +120,14 @@ export function Navbar({ lang, t, name }: Props) {
                 : content.text(lang, "copy.0.4")
             }
             aria-expanded={open}
-            aria-controls="mobile-navigation"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 lg:hidden"
+            aria-controls={open ? "mobile-navigation" : undefined}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-fg hover:bg-surface-2 lg:hidden"
             onClick={() => setOpen((value) => !value)}
           >
             {open ? (
-              <X aria-hidden="true" size={18} />
+              <X aria-hidden="true" size={18} strokeWidth={1.5} />
             ) : (
-              <Menu aria-hidden="true" size={18} />
+              <Menu aria-hidden="true" size={18} strokeWidth={1.5} />
             )}
           </button>
         </div>
@@ -148,7 +138,7 @@ export function Navbar({ lang, t, name }: Props) {
           aria-label={
             content.text(lang, "copy.0.5")
           }
-          className="border-t border-white/[0.08] bg-[color:var(--color-bg)] lg:hidden"
+          className="border-t border-border bg-bg lg:hidden"
         >
           <ul className="mx-auto grid max-w-7xl gap-1 px-5 py-4 sm:px-8">
             {links.map(
@@ -160,14 +150,14 @@ export function Navbar({ lang, t, name }: Props) {
                     onClick={() => setOpen(false)}
                     aria-current={isCurrent(link.href) ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between rounded-md px-3 py-3 text-sm transition-colors hover:bg-white/[0.04]",
+                      "flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface-2",
                       isCurrent(link.href)
                         ? "bg-white/[0.05] text-[color:var(--color-accent-2)]"
                         : "text-[color:var(--color-fg-muted)]",
                     )}
                   >
                     {link.label}
-                    <ArrowUpRight aria-hidden="true" size={14} />
+                    <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} />
                   </Link>
                 </li>
               ),

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FragmentLink } from "@/components/FragmentLink";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { WorkshopScene } from "@/components/WorkshopScene";
 import { BrickPlayground } from "@/components/BrickPlayground";
@@ -30,78 +29,57 @@ export default async function HomePage() {
   const content = await getSiteContent();
   const resolved = Object.fromEntries(Object.keys(homeContentDefaults[lang]).map(key => [key, content.text(lang, key)]));
   const t = (key: string) => resolved["home." + key];
-  const [workshopResult] = await Promise.allSettled([loadWorkshopProjects(lang)]);
-  if (workshopResult.status === "rejected") console.error("Recent sketchbook projects could not be loaded.");
+  const showHero = content.section("home.hero");
+  const projects = showHero ? await loadWorkshopProjects(lang).catch(() => {
+    console.error("Recent sketchbook projects could not be loaded.");
+    return [];
+  }) : [];
   return (
     <div>
-      {content.section("home.hero") && <section className="home-hero mx-auto max-w-7xl px-5 sm:px-8">
+      {showHero && <section className="home-hero">
         <div className="home-hero-copy">
-          <Reveal>
-            <p className="section-label hero-eyebrow">
-              <span className="status-mark" aria-hidden="true" />
-              {content.profile().name}
-              <span className="hero-eyebrow-divider">/</span>
-              {t("eyebrow")}
-            </p>
-          </Reveal>
-          <Reveal delay={0.06}>
-            <h1 className="home-hero-title">
-              {[t("titleLine1"), t("titleLine2"), t("titleLine3")].map((line, i) => (
-                <span
-                  key={i}
-                  className={i === 2 ? "hero-title-accent" : undefined}
-                >
-                  {line}
-                </span>
-              ))}
-            </h1>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className="home-hero-intro">{t("intro")}</p>
-          </Reveal>
-          <Reveal delay={0.18}>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/projects" className="btn-primary">
-                {t("work")}
-                <ArrowUpRight size={17} />
-              </Link>
-              <Link href="/contact" className="btn-ghost">
-                {t("contact")}
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </Reveal>
-          {(content.section("home.experiments") || content.section("home.services") || content.section("home.about")) && <FragmentLink href={content.section("home.experiments") ? "#playground" : content.section("home.services") ? "#services" : "#about"} className="hero-scroll">
-            <ArrowDown size={14} />
-            {content.section("home.experiments") ? t("playNav") : t("scroll")}
-          </FragmentLink>}
+          <p className="section-label hero-eyebrow">{t("eyebrow")}</p>
+          <h1 className="home-hero-title">
+            {t("titleLine1")}{" "}{t("titleLine2")}{" "}
+            <span className="hero-title-accent">{t("titleLine3")}</span>
+          </h1>
+          <p className="home-hero-intro">{t("intro")}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/projects" className="btn-primary">
+              {t("work")}
+              <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+            <Link href="/contact" className="btn-ghost">{t("contact")}</Link>
+          </div>
         </div>
-        <Reveal delay={0.16} y={16} className="home-hero-visual">
-          <WorkshopScene lang={lang} projects={workshopResult.status === "fulfilled" ? workshopResult.value : []} copy={resolved} />
-        </Reveal>
+        <WorkshopScene lang={lang} projects={projects} copy={resolved} />
       </section>}
 
       {content.section("home.experiments") && <section id="playground" className={styles.experiments} aria-labelledby="home-play-heading">
-        <div className={styles.experimentIntro}><p className="section-label">{t("playLabel")}</p><h2 id="home-play-heading">{t("playTitle")}</h2><p>{t("playIntro")}</p></div>
+        <div className={styles.experimentIntro}>
+          <div>
+            <p className="section-label">{t("playLabel")}</p>
+            <h2 id="home-play-heading">{t("playTitle")}</h2>
+          </div>
+          <p>{t("playIntro")}</p>
+        </div>
         <div className={styles.experimentLinks}>
-          <Link href="/play" prefetch={false} className={styles.worldLink}>
+          <Link href="/play" prefetch={false}>
             <div className={styles.studyArt} aria-hidden="true">
               <Image src="/simulation/previews/coast.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 600px" />
-              <span>01</span>
             </div>
-            <div className={styles.studyText}><span>{simulationCopy[lang].worldCategory}</span><strong>{t("playWorld")}</strong><ArrowUpRight size={21} aria-hidden="true" /></div>
+            <div className={styles.studyText}><span>{simulationCopy[lang].worldCategory}</span><strong>{t("playWorld")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
           </Link>
-          <Link href="/play?scene=paper" prefetch={false} className={styles.paperLink}>
+          <Link href="/play?scene=paper" prefetch={false}>
             <div className={styles.studyArt} aria-hidden="true">
               <Image src="/simulation/previews/paper.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 600px" />
-              <span>02</span>
             </div>
-            <div className={styles.studyText}><span>{simulationCopy[lang].paperCategory}</span><strong>{t("playPaper")}</strong><ArrowUpRight size={21} aria-hidden="true" /></div>
+            <div className={styles.studyText}><span>{simulationCopy[lang].paperCategory}</span><strong>{t("playPaper")}</strong><ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" /></div>
           </Link>
         </div>
       </section>}
 
-      {content.section("home.services") && <section id="services" className={`${styles.services} home-services mx-auto max-w-7xl px-5 sm:px-8`}>
+      {content.section("home.services") && <section id="services" className={styles.services}>
         <div className="section-heading-row">
           <Reveal>
             <p className="section-label">{t("servicesLabel")}</p>
@@ -114,17 +92,11 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className={styles.serviceList}>
-          {content.serviceOfferings(lang).map((service, i) => (
-            <Reveal key={service.id} delay={i * 0.06}>
-              <Link
-                href={`/services#${service.id}`}
-                className={styles.service}
-              >
-                <span className={styles.number}>0{i + 1}</span>
-                <div><h3>{service.title}</h3><p>{service.summary}</p></div>
-                <ArrowUpRight size={21} aria-hidden="true" />
-              </Link>
-            </Reveal>
+          {content.serviceOfferings(lang).map((service) => (
+            <Link key={service.id} href={`/services#${service.id}`} className={styles.service}>
+              <div><h3>{service.title}</h3><p>{service.summary}</p></div>
+              <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
           ))}
         </div>
       </section>}

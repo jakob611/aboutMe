@@ -10,10 +10,12 @@ import { submissionCopy } from "./submission-copy";
 
 export type ContentValue = string | boolean;
 export type ContentValues = Record<string, ContentValue>;
+const retiredFields = new Set(["home.scroll", "workshop.latest", "workshop.automatic", "workshop.manual", "workshop.reduced"]
+  .flatMap(key => [`en.${key}`, `sl.${key}`]));
 /** Read-time migration only. New publishes still reject retired/unknown fields. */
 export function migrateRetiredContentFields(input: unknown): unknown {
   if (!input || typeof input !== "object" || Array.isArray(input)) return input;
-  return Object.fromEntries(Object.entries(input).filter(([key]) => key !== "en.workshop.latest" && key !== "sl.workshop.latest"));
+  return Object.fromEntries(Object.entries(input).filter(([key]) => !retiredFields.has(key)));
 }
 export type ContentField = { key: string; group: string; label: string; lang?: Lang; type: "text" | "url" | "email" | "boolean"; defaultValue: ContentValue; maxLength: number; optional?: boolean };
 const fields: ContentField[] = [];
@@ -60,7 +62,7 @@ for (const [key, en, sl] of [
   ["projects.notFound", "Not found", "Ni najdeno"],
   ["projects.noComments", "No comments yet.", "Komentarjev še ni."],
   ["projects.searchLabel", "Search projects", "Išči po projektih"],
-  ["projects.searchPlaceholder", "Title, tool, idea …", "Naslov, orodje, ideja …"],
+  ["projects.searchPlaceholder", "Search projects", "Išči po projektih"],
   ["projects.clearSearch", "Clear search", "Počisti iskanje"],
   ["projects.showing", "Showing {shown} of {total}", "Prikazano: {shown} od {total}"],
   ["projects.emptyEyebrow", "Room for the next idea", "Prostor za nove ideje"],

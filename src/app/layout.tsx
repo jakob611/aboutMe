@@ -96,7 +96,6 @@ export default async function RootLayout({
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content="#111513" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -114,7 +113,7 @@ export default async function RootLayout({
           }}
         />
       </head>
-      <body id="top" className="mesh-bg min-h-screen relative grain">
+      <body id="top" className="min-h-screen">
         <FragmentLink href="#main-content" className="skip-link" focusTarget>
           {content.text(lang, "layout.skip")}
         </FragmentLink>
@@ -123,7 +122,7 @@ export default async function RootLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="relative z-10 page-fade"
+          className="relative z-10"
         >
           {children}
         </main>

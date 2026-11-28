@@ -15,7 +15,15 @@ test("retiring the Latest label preserves other saved wording and its concurrenc
     },
     async put() { throw new Error("Reading a migration must not write to storage."); },
   });
-  const result = await readSiteContent(snapshot({ "en.workshop.latest": "Recent", "sl.workshop.latest": "Zadnje", "en.home.titleLine1": "Owner's title" }));
+  const result = await readSiteContent(snapshot({
+    "en.workshop.latest": "Recent",
+    "sl.workshop.latest": "Zadnje",
+    "en.home.scroll": "More below",
+    "sl.workshop.automatic": "Samodejno",
+    "en.workshop.manual": "Paused",
+    "en.workshop.reduced": "Reduced motion",
+    "en.home.titleLine1": "Owner's title",
+  }));
   assert.deepEqual(result.overrides, { "en.home.titleLine1": "Owner's title" });
   assert.equal(result.revision, "legacy-revision");
   await assert.rejects(() => readSiteContent(snapshot({ "en.workshop.latest": "Recent", "unknown.content.field": "Unexpected" })));

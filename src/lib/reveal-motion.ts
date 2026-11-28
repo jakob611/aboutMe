@@ -41,15 +41,15 @@ export function enhanceReveal(
       animation = element.animate(
         [
           {
-            // Entry stays partly readable even when hydration arrives late.
-            opacity: inViewport ? 0.2 : 0,
+            // Entry stays readable even when hydration arrives late.
+            opacity: 0.85,
             transform: `translate3d(0, ${Math.min(Math.max(y, 0), 48)}px, 0)`,
           },
           { opacity: 1, transform: "translate3d(0, 0, 0)" },
         ],
         {
           id: inViewport ? "reveal-entry" : "reveal-scroll",
-          duration: 800,
+          duration: 360,
           delay: Math.min(Math.max(delay, 0), 0.3) * 1000,
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           fill: "backwards",

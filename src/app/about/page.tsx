@@ -55,12 +55,10 @@ export default async function AboutPage() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <div className="section-label mb-6">
-            {content.text(lang, "copy.2.9")}{" "}
-            <span className="text-[color:var(--color-accent-2)]">/ 01</span>
+            {content.text(lang, "copy.2.9")}
           </div>
           <h1 className="display-title max-w-4xl">
             {t.about.title}
-            <span className="text-[color:var(--color-accent-2)]">.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.about.subtitle}
@@ -105,10 +103,6 @@ export default async function AboutPage() {
                 <span className="section-label">
                   {content.text(lang, "copy.2.11")}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-[color:var(--color-accent-2)]"
-                />
               </div>
               <div className="py-10 space-y-2 text-5xl sm:text-6xl font-medium tracking-[-0.06em] leading-[1.04]">
                 <p>{content.text(lang, "copy.2.12")}</p>
@@ -140,13 +134,11 @@ export default async function AboutPage() {
               <Reveal key={title} delay={i * 0.05}>
                 <div className="flex items-center justify-between mb-5">
                   <Icon
-                    size={24}
-                    strokeWidth={1.4}
+                    size={18}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
                     className="text-[color:var(--color-accent-2)]"
                   />
-                  <span className="font-mono text-xs text-[color:var(--color-fg-muted)]">
-                    0{i + 1}
-                  </span>
                 </div>
                 <h3 className="text-2xl tracking-tight mb-3">{title}</h3>
                 <p className="text-sm leading-relaxed text-[color:var(--color-fg-muted)]">

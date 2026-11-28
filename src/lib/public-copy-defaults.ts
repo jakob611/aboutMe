@@ -23,19 +23,19 @@ export const publicCopyFields: ContentField[] = [
   {
     "key": "en.copy.0.2",
     "group": "Navigation & common labels",
-    "label": "Let’s talk",
+    "label": "Contact button",
     "lang": "en",
     "type": "text",
-    "defaultValue": "Let’s talk",
+    "defaultValue": "Contact",
     "maxLength": 6000
   },
   {
     "key": "sl.copy.0.2",
     "group": "Navigation & common labels",
-    "label": "Let’s talk",
+    "label": "Contact button",
     "lang": "sl",
     "type": "text",
-    "defaultValue": "Začniva pogovor",
+    "defaultValue": "Kontakt",
     "maxLength": 6000
   },
   {
