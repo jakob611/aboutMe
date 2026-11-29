@@ -6,9 +6,11 @@ import type { PointerEvent } from "react";
 const uppCover = "/api/media/projects/d19db826-048e-4c3e-82d3-ece880fb0392.png";
 const uppPreviews = ["/project-previews/upp-progress.webp", "/project-previews/upp-nutrition.webp"];
 
-export function ProjectArtwork({ src, priority = false }: { src: string; priority?: boolean }) {
+export function ProjectArtwork({ src, priority = false, featured = false }: { src: string; priority?: boolean; featured?: boolean }) {
   // The mounted pair belongs to this cover. New covers use their own image.
-  const images = src === uppCover ? uppPreviews : [src];
+  const images = src === uppCover
+    ? featured ? [...uppPreviews, "/project-previews/upp-achievements.webp"] : uppPreviews
+    : [src];
   const move = (event: PointerEvent<HTMLSpanElement>) => {
     if (event.pointerType !== "mouse") return;
     const box = event.currentTarget.getBoundingClientRect();
@@ -16,7 +18,7 @@ export function ProjectArtwork({ src, priority = false }: { src: string; priorit
     event.currentTarget.style.setProperty("--art-y", ((event.clientY - box.top) / box.height - .5) * 14 + "px");
   };
   return (
-    <span className="project-artwork" data-paired={images.length > 1 || undefined} onPointerMove={move} onPointerLeave={event => {
+    <span className="project-artwork" data-featured={featured || undefined} data-paired={images.length > 1 || undefined} onPointerMove={move} onPointerLeave={event => {
       event.currentTarget.style.removeProperty("--art-x");
       event.currentTarget.style.removeProperty("--art-y");
     }}>

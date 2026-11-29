@@ -1,27 +1,19 @@
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Reveal } from "@/components/Reveal";
-import { WorkshopScene } from "@/components/WorkshopScene";
-import { WorkbenchMotion } from "@/components/WorkbenchMotion";
 import { MotionTitle } from "@/components/MotionTitle";
-import { BrickPlayground } from "@/components/BrickPlayground";
-import styles from "./home.module.css";
+import { ProjectArtwork } from "@/components/ProjectArtwork";
+import { Reveal } from "@/components/Reveal";
 import { getLang } from "@/lib/lang";
-import { loadWorkshopProjects } from "@/lib/workshop-projects";
-import { homeContentDefaults } from "@/lib/home-content-defaults";
-import { tileCopy } from "@/lib/tile-copy";
+import { loadFeaturedProjects } from "@/lib/featured-projects";
 import { getSiteContent } from "@/lib/site-content-server";
 import type { Metadata } from "next";
+import styles from "./home.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();
   const content = await getSiteContent();
   return {
-    title:
-      content.profile().name +
-      " — " +
-      content.text(lang, "home.metadataTitle"),
+    title: content.profile().name + " — " + content.text(lang, "home.metadataTitle"),
     description: content.text(lang, "home.intro"),
   };
 }
@@ -29,105 +21,108 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const lang = await getLang();
   const content = await getSiteContent();
-  const resolved = Object.fromEntries(Object.keys(homeContentDefaults[lang]).map(key => [key, content.text(lang, key)]));
-  const t = (key: string) => resolved["home." + key];
-  const studio = tileCopy[lang];
-  const projectLabel = content.translation(lang).nav.projects;
+  const t = (key: string) => content.text(lang, "home." + key);
   const showHero = content.section("home.hero");
-  const projects = showHero ? await loadWorkshopProjects(lang).catch(() => {
-    console.error("Recent sketchbook projects could not be loaded.");
+  const projects = showHero ? await loadFeaturedProjects(lang).catch(() => {
+    console.error("Featured projects could not be loaded.");
     return [];
   }) : [];
+  const [feature, ...otherProjects] = projects;
+
   return (
-    <div>
-      {showHero && <section className="home-hero">
-        <div className="home-hero-copy">
-          <p className="section-label hero-eyebrow">{t("eyebrow")}</p>
-          <MotionTitle className="home-hero-title" segments={[
-            { text: t("titleLine1") },
-            { text: t("titleLine2") },
-            { text: t("titleLine3"), accent: true },
-          ]} />
-        </div>
-        <div className={styles.heroDetails}>
-          <p className="home-hero-intro">{t("intro")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/projects" className="btn-primary">
-              {t("work")}
-              <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+    <>
+      {showHero && (
+        <div className={styles.paper} data-surface="paper">
+          <section className={styles.hero}>
+            <div>
+              <p className={styles.eyebrow}>{t("eyebrow")}</p>
+              <MotionTitle className={styles.title} segments={[
+                { text: t("titleLine1") },
+                { text: t("titleLine2") },
+                { text: t("titleLine3"), accent: true },
+              ]} />
+            </div>
+            <div className={styles.intro}>
+              <p>{t("intro")}</p>
+              <div className={styles.links}>
+                <Link href="/projects" className={`btn-primary ${styles.primary}`}>
+                  {t("work")}
+                  <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+                <Link href="/contact" className="link-arrow">{t("contact")}</Link>
+              </div>
+            </div>
+          </section>
+
+          {feature && <section id="work" className={styles.work} aria-labelledby="selected-work">
+            <div className={styles.sectionBar}>
+              <h2 id="selected-work">{t("featuredTitle")}</h2>
+              <Link href="/projects" className="link-arrow">
+                {t("allProjects")}
+                <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </div>
+            <Link href={feature.href} className={styles.feature}>
+              {feature.image && <div className={styles.featureArt} aria-hidden="true">
+                <ProjectArtwork src={feature.image} priority featured />
+              </div>}
+              <div className={styles.featureCaption}>
+                <div>
+                  <p className="section-label">{content.categoryLabel(lang, feature.category)}</p>
+                  <h3>{feature.title}</h3>
+                </div>
+                <p>{feature.summary}</p>
+                <span className={styles.featureArrow} aria-hidden="true"><ArrowUpRight size={24} strokeWidth={1.5} /></span>
+              </div>
             </Link>
-            <Link href="/contact" className="btn-ghost">{t("contact")}</Link>
-          </div>
+            {otherProjects.length > 0 && <div className={styles.otherProjects}>
+              {otherProjects.map(project => (
+                <Link key={project.id} href={project.href} className={styles.otherProject}>
+                  <span>{project.title}</span>
+                  <span>{content.categoryLabel(lang, project.category)}</span>
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>}
+          </section>}
         </div>
-        <WorkbenchMotion lang={lang} />
-      </section>}
+      )}
 
-      {showHero && <section className={styles.featured} aria-labelledby="home-featured-heading">
-        <div>
-          <h2 id="home-featured-heading" className="display-title">{projectLabel}</h2>
-          <Link href="/projects" className="link-arrow mt-4">
-            {t("work")}
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
-        </div>
-        <WorkshopScene lang={lang} projects={projects} copy={resolved} />
-      </section>}
-
-      {content.section("home.experiments") && <section id="playground" className={styles.experiments} aria-labelledby="home-play-heading">
-        <div className={styles.experimentContent}>
-          <div className={styles.experimentIntro}>
-            <p className="section-label">{studio.category}</p>
-            <h2 id="home-play-heading">{studio.title}</h2>
-            <p>{studio.homeIntro}</p>
-            <Link href="/workbench" prefetch={false} className={styles.studioLink}>
-              {studio.open}
-              <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className={styles.studioArt} aria-hidden="true">
-            <Image src="/project-previews/tile-studio.webp" alt="" fill unoptimized sizes="(max-width: 767px) 94vw, 720px" />
-          </div>
-        </div>
-      </section>}
-
-      {content.section("home.services") && <section id="services" className={styles.services}>
-        <div className="section-heading-row">
-          <Reveal>
-            <p className="section-label">{t("servicesLabel")}</p>
-            <h2 className="display-title mt-4">{t("servicesTitle")}</h2>
-            <p className="section-intro">{t("servicesIntro")}</p>
-          </Reveal>
+      {content.section("home.services") && <section id="services" className={styles.services} aria-labelledby="home-services">
+        <Reveal className={styles.sectionIntro}>
+          <p className="section-label">{t("servicesLabel")}</p>
+          <h2 id="home-services" className="display-title">{t("servicesTitle")}</h2>
+          <p>{t("servicesIntro")}</p>
           <Link href="/services" className="link-arrow">
             {t("serviceLink")}
-            <ArrowUpRight size={17} />
+            <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
           </Link>
-        </div>
+        </Reveal>
         <div className={styles.serviceList}>
-          {content.serviceOfferings(lang).map((service) => (
-            <Link key={service.id} href={`/services#${service.id}`} className={styles.service}>
-              <div><h3>{service.title}</h3><p>{service.summary}</p></div>
-              <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
-            </Link>
+          {content.serviceOfferings(lang).map((service, index) => (
+            <Reveal key={service.id} delay={Math.min(index * .035, .14)}>
+              <Link href={`/services#${service.id}`} className={styles.service}>
+                <div><h3>{service.title}</h3><p>{service.summary}</p></div>
+                <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            </Reveal>
           ))}
         </div>
       </section>}
 
-      {content.section("home.about") && <section id="about" className="section-rule home-about mx-auto max-w-7xl px-5 sm:px-8">
+      {content.section("home.about") && <section id="about" className={styles.about} aria-labelledby="home-about">
         <Reveal>
           <p className="section-label">{t("aboutLabel")}</p>
-          <div className={styles.about}>
-            <div className={styles.aboutCopy}>
-              <h2 className="display-title">{t("aboutTitle")}</h2>
-              <p className="section-intro !mt-0">{t("aboutText")}</p>
-              <Link href="/about" className="link-arrow mt-6">
-                {t("aboutLink")}
-                <ArrowUpRight size={17} />
-              </Link>
-            </div>
-            {content.section("home.playground") && <BrickPlayground lang={lang} copy={resolved} />}
-          </div>
+          <h2 id="home-about" className="display-title">{t("aboutTitle")}</h2>
+        </Reveal>
+        <Reveal delay={.075} className={styles.aboutText}>
+          <p>{t("aboutText")}</p>
+          <Link href="/about" className="link-arrow">
+            {t("aboutLink")}
+            <ArrowUpRight size={17} strokeWidth={1.5} aria-hidden="true" />
+          </Link>
         </Reveal>
       </section>}
-    </div>
+    </>
   );
 }
