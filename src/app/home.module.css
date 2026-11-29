@@ -4,6 +4,55 @@
   padding: 64px 32px 80px;
 }
 
+.heroDetails {
+  padding-bottom: 4px;
+}
+
+.wordFrame {
+  display: inline-block;
+  vertical-align: bottom;
+  padding-bottom: .05em;
+  margin-bottom: -.05em;
+}
+
+.wordFrame > span {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordFrame {
+    overflow: clip;
+  }
+
+  .wordFrame > span {
+    animation: word-arrive 740ms cubic-bezier(.19,.75,.27,1) var(--word-delay, 0ms) both;
+  }
+
+  .heroDetails {
+    animation: details-arrive 560ms ease-out 180ms both;
+  }
+}
+
+@keyframes word-arrive {
+  from { transform: translateY(112%) rotate(8deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+
+@keyframes details-arrive {
+  from { opacity: .68; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.featured {
+  display: grid;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 28px 32px 76px;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 60px;
+}
+
 .serviceList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -122,8 +171,24 @@
   object-fit: cover;
 }
 
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .studioArt img {
+      animation: settle-print both linear;
+      animation-timeline: view();
+      animation-duration: auto;
+      animation-range: entry 0% cover 52%;
+    }
+  }
+}
+
+@keyframes settle-print {
+  from { transform: translateY(7%) scale(1.26); }
+  to { transform: translateY(0) scale(1); }
+}
+
 @media (max-width: 767px) {
-  .experimentContent, .serviceList, .about {
+  .experimentContent, .serviceList, .about, .featured {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -134,7 +199,7 @@
 }
 
 @media (max-width: 639px) {
-  .experimentContent, .services {
+  .experimentContent, .services, .featured {
     padding-inline: 20px;
     padding-bottom: 48px;
   }

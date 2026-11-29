@@ -257,15 +257,14 @@ main[tabindex="-1"]:focus {
   transform: translate(2px, -1px);
 }
 
-/* The home page keeps a reading column beside a small interactive sketchbook. */
 .home-hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: clamp(2rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, .8fr);
+  align-items: end;
+  gap: 30px clamp(32px, 6vw, 84px);
   max-width: 1280px;
   margin-inline: auto;
-  padding: 64px 32px 80px;
+  padding: 44px 32px 48px;
 }
 
 .home-hero-copy {
@@ -286,7 +285,7 @@ main[tabindex="-1"]:focus {
 
 .home-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 5.2vw, 4.5rem);
+  font-size: clamp(3rem, 5.4vw, 5.1rem);
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.045em;
@@ -300,7 +299,7 @@ main[tabindex="-1"]:focus {
 
 .home-hero-intro {
   max-width: 30rem;
-  margin-top: 24px;
+  margin-top: 0;
   color: var(--color-fg-muted);
   font-size: clamp(1rem, 1.4vw, 1.125rem);
   line-height: 1.65;
@@ -474,6 +473,17 @@ main[tabindex="-1"]:focus {
   object-fit: contain;
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-artwork > span {
+    translate: var(--art-x, 0px) var(--art-y, 0px);
+    transition: translate 280ms cubic-bezier(.2,.72,.3,1);
+  }
+
+  .project-artwork[data-paired] > :last-child {
+    translate: calc(var(--art-x, 0px) * .65) calc(var(--art-y, 0px) * .65);
+  }
+}
+
 .project-artwork[data-paired] > span {
   position: relative;
   inset: auto;
@@ -564,14 +574,12 @@ main[tabindex="-1"]:focus {
 @media (max-width: 1023px) {
   .home-hero {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    padding-block: 48px 64px;
+    gap: 24px;
+    padding-block: 40px 48px;
   }
 
-  .home-hero > * {
-    width: 100%;
+  .home-hero-copy {
     max-width: 40rem;
-    margin-inline: auto;
   }
 
   .home-about-grid {
@@ -587,7 +595,7 @@ main[tabindex="-1"]:focus {
   }
 
   .home-hero {
-    padding-block: 32px 56px;
+    padding-block: 28px 40px;
   }
 
   .home-about {

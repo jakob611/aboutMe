@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { WorkshopScene } from "@/components/WorkshopScene";
+import { WorkbenchMotion } from "@/components/WorkbenchMotion";
 import { BrickPlayground } from "@/components/BrickPlayground";
 import styles from "./home.module.css";
 import { getLang } from "@/lib/lang";
@@ -30,6 +32,10 @@ export default async function HomePage() {
   const resolved = Object.fromEntries(Object.keys(homeContentDefaults[lang]).map(key => [key, content.text(lang, key)]));
   const t = (key: string) => resolved["home." + key];
   const studio = tileCopy[lang];
+  const projectLabel = content.translation(lang).nav.projects;
+  const titleWords = [t("titleLine1"), t("titleLine2"), t("titleLine3")].flatMap((line, i) =>
+    line.trim().split(/\s+/).filter(Boolean).map(word => ({ word, accent: i === 2 })),
+  );
   const showHero = content.section("home.hero");
   const projects = showHero ? await loadWorkshopProjects(lang).catch(() => {
     console.error("Recent sketchbook projects could not be loaded.");
@@ -41,9 +47,16 @@ export default async function HomePage() {
         <div className="home-hero-copy">
           <p className="section-label hero-eyebrow">{t("eyebrow")}</p>
           <h1 className="home-hero-title">
-            {t("titleLine1")}{" "}{t("titleLine2")}{" "}
-            <span className="hero-title-accent">{t("titleLine3")}</span>
+            {titleWords.map(({ word, accent }, index) => (
+              <span key={index}>
+                <span className={styles.wordFrame}>
+                  <span className={accent ? "hero-title-accent" : undefined} style={{ "--word-delay": Math.min(index, 12) * 46 + "ms" } as CSSProperties}>{word}</span>
+                </span>{index < titleWords.length - 1 ? " " : null}
+              </span>
+            ))}
           </h1>
+        </div>
+        <div className={styles.heroDetails}>
           <p className="home-hero-intro">{t("intro")}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/projects" className="btn-primary">
@@ -52,6 +65,17 @@ export default async function HomePage() {
             </Link>
             <Link href="/contact" className="btn-ghost">{t("contact")}</Link>
           </div>
+        </div>
+        <WorkbenchMotion lang={lang} />
+      </section>}
+
+      {showHero && <section className={styles.featured} aria-labelledby="home-featured-heading">
+        <div>
+          <h2 id="home-featured-heading" className="display-title">{projectLabel}</h2>
+          <Link href="/projects" className="link-arrow mt-4">
+            {t("work")}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
         </div>
         <WorkshopScene lang={lang} projects={projects} copy={resolved} />
       </section>}
