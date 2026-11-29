@@ -1,5 +1,6 @@
 import { getSiteContent } from "@/lib/site-content-server";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { FilesClient } from "@/components/FilesClient";
 import { getLang } from "@/lib/lang";
 import { getDb } from "@/db";
@@ -37,7 +38,7 @@ export default async function FilesPage() {
           <p className="section-label mb-5">
             {content.text(lang, "copy.5.1")}
           </p>
-          <h1 className="display-title">{t.files.title}</h1>
+          <MotionTitle className="display-title">{t.files.title}</MotionTitle>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[color:var(--color-fg-muted)]">
             {content.text(lang, "copy.5.2")}
           </p>

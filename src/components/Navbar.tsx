@@ -3,7 +3,7 @@ import { useSiteContent } from "@/components/SiteContentProvider";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -19,6 +19,7 @@ export function Navbar({ lang, t, name }: Props) {
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
   const links = [
     { href: "/projects", label: t.nav.projects },
     { href: "/play", label: content.text(lang, "home.playNav") },
@@ -35,6 +36,24 @@ export function Navbar({ lang, t, name }: Props) {
       }),
     [lang],
   );
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const align = () => {
+      const active = track.querySelector<HTMLElement>('[aria-current="page"]');
+      track.style.setProperty("--nav-active", active ? "1" : "0");
+      if (!active || !track.clientWidth) return;
+      track.style.setProperty("--nav-x", active.getBoundingClientRect().left - track.getBoundingClientRect().left + "px");
+      track.style.setProperty("--nav-width", active.offsetWidth + "px");
+      track.dataset.inkReady = "";
+    };
+    align();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(align);
+    observer?.observe(track);
+    track.querySelectorAll("a").forEach(link => observer?.observe(link));
+    return () => observer?.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +98,8 @@ export function Navbar({ lang, t, name }: Props) {
             {name}
           </span>
         </Link>
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul ref={trackRef} className="site-nav-track relative hidden items-center gap-1 lg:flex">
+          <li className="site-nav-indicator" aria-hidden="true" />
           {links.map((link) => (
             <li key={link.href}>
               <Link
@@ -87,7 +107,7 @@ export function Navbar({ lang, t, name }: Props) {
                 prefetch={link.href === "/play" ? false : undefined}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
+                  "motion-control relative flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
                   isCurrent(link.href)
                     ? "bg-surface-2 text-accent-2"
                     : "text-fg-muted hover:bg-surface hover:text-fg",
@@ -104,7 +124,7 @@ export function Navbar({ lang, t, name }: Props) {
             href="/contact"
             onClick={() => setOpen(false)}
             aria-current={pathname === "/contact" ? "page" : undefined}
-            className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong px-3 text-xs font-medium transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:text-sm"
+            className="motion-control inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg border border-border-strong px-3 text-xs font-medium transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 sm:text-sm"
           >
             <span className="sm:hidden">{t.nav.contact}</span>
             <span className="hidden sm:inline">
@@ -121,7 +141,7 @@ export function Navbar({ lang, t, name }: Props) {
             }
             aria-expanded={open}
             aria-controls={open ? "mobile-navigation" : undefined}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-fg hover:bg-surface-2 lg:hidden"
+            className="motion-control inline-flex h-11 w-11 items-center justify-center rounded-lg text-fg hover:bg-surface-2 lg:hidden"
             onClick={() => setOpen((value) => !value)}
           >
             {open ? (
@@ -138,7 +158,7 @@ export function Navbar({ lang, t, name }: Props) {
           aria-label={
             content.text(lang, "copy.0.5")
           }
-          className="border-t border-border bg-bg lg:hidden"
+          className="site-mobile-menu border-t border-border bg-bg lg:hidden"
         >
           <ul className="mx-auto grid max-w-7xl gap-1 px-5 py-4 sm:px-8">
             {links.map(
@@ -165,6 +185,7 @@ export function Navbar({ lang, t, name }: Props) {
           </ul>
         </nav>
       )}
+      <div className="site-scroll-ink" aria-hidden="true" />
     </header>
   );
 }

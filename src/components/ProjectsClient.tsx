@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { ProjectCard, type Project } from "@/components/ProjectCard";
+import { Reveal } from "@/components/Reveal";
 import type { Lang } from "@/lib/i18n";
 import { useSiteContent } from "@/components/SiteContentProvider";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,7 @@ export function ProjectsClient({
               aria-pressed={active === category}
               onClick={() => selectCategory(category)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm transition-colors",
+                  "motion-control inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm transition-colors",
                 active === category
                   ? "bg-surface-2 text-accent-2"
                   : "text-fg-muted hover:bg-surface hover:text-fg",
@@ -140,12 +141,14 @@ export function ProjectsClient({
       </p>
       {filtered.length ? (
         <div className={cn("grid gap-6", filtered.length === 1 ? "max-w-xl" : "sm:grid-cols-2 lg:grid-cols-3")}>
-          {filtered.map((project) => (
-            <ProjectCard key={project.id} project={project} lang={lang} />
+          {filtered.map((project, index) => (
+            <Reveal key={project.id} delay={Math.min(.18,index*.045)} className="h-full min-w-0">
+              <ProjectCard project={project} lang={lang} />
+            </Reveal>
           ))}
         </div>
       ) : (
-        <div className="surface-panel flex min-h-64 flex-col items-start justify-center rounded-2xl p-7 sm:p-10">
+        <div className="motion-panel-in surface-panel flex min-h-64 flex-col items-start justify-center rounded-2xl p-7 sm:p-10">
           <span className="section-label">
             {content.text(lang, "projects.emptyEyebrow")}
           </span>

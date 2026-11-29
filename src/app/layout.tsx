@@ -6,6 +6,8 @@ export const dynamic = "force-dynamic";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./site-motion.css";
+import { RouteMotion } from "@/components/RouteMotion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FragmentLink } from "@/components/FragmentLink";
@@ -124,6 +126,7 @@ export default async function RootLayout({
           tabIndex={-1}
           className="relative z-10"
         >
+          <RouteMotion />
           {children}
         </main>
         <Footer lang={lang} t={t} />

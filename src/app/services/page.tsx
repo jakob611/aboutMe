@@ -11,6 +11,7 @@ import {
   Box,
 } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { getLang } from "@/lib/lang";
 import type { Lang } from "@/lib/i18n";
 import {
@@ -66,9 +67,9 @@ export default async function ServicesPage() {
           <p className="section-label mb-6">
             {content.text(lang, "copy.3.1")}
           </p>
-          <h1 className="display-title max-w-4xl">
+          <MotionTitle className="display-title max-w-4xl">
             {t.services.title}
-          </h1>
+          </MotionTitle>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.services.subtitle}
           </p>
@@ -199,7 +200,7 @@ async function CoreServiceCard({
     <article
       id={offering.id}
       aria-labelledby={offering.id + "-title"}
-      className="interactive-card surface-panel rounded-2xl p-6 sm:p-7 h-full flex flex-col"
+      className="motion-card interactive-card surface-panel rounded-2xl p-6 sm:p-7 h-full flex flex-col"
     >
       <div className="flex items-center justify-between mb-7">
         <Icon
@@ -298,7 +299,7 @@ async function AdditionalServiceCard({
   const title = lang === "sl" ? service.titleSl : service.titleEn;
   const Icon = service.icon === "design" ? Palette : Code2;
   return (
-    <article className="interactive-card surface-panel rounded-2xl p-7 h-full flex flex-col">
+    <article className="motion-card interactive-card surface-panel rounded-2xl p-7 h-full flex flex-col">
       <Icon
         size={24}
         strokeWidth={1.5}

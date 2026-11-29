@@ -63,7 +63,7 @@ export function SimulationShell({ lang, mode }: { lang: Lang; mode: SimulationMo
       <div className={styles.backdrop} aria-hidden="true" />
       {!coast && <h1 className={styles.srOnly}>{scene}</h1>}
       <div className={styles.boot} role="status"><span aria-hidden="true" /><p>{copy.loading}</p></div>
-      <div className={styles.sceneFrame}>
+      <div key={mode} className={styles.sceneFrame + " motion-scene-in"}>
         <SimulationAudioProvider value={audio.value}>
           <SceneBoundary lang={lang}>{coast ? <Coast lang={lang} /> : <Paper lang={lang} />}</SceneBoundary>
         </SimulationAudioProvider>

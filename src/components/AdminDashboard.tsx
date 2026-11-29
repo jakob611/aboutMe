@@ -79,11 +79,11 @@ export function AdminDashboard({ projects, messages, loadError }: Props) {
 
   return <section className={styles.shell} aria-label="Website administration">
     <aside className={styles.sidebar}>
-      <div className={styles.identity}><span className="section-label">Behind the scenes</span><h1>Your website<span>.</span></h1><p>A place to keep things up to date.</p></div>
+      <div className={styles.identity + " motion-panel-in"}><span className="section-label">Behind the scenes</span><h1>Your website<span>.</span></h1><p>A place to keep things up to date.</p></div>
       <nav aria-label="Dashboard sections" className={styles.navigation}>
         {["Your website", "Conversations"].map(group => <div key={group} className={styles.navGroup}>
           <p className={styles.groupLabel}>{group}</p>
-          {sections.filter(item => item.group === group).map(({ id, label, icon: Icon }) => <button key={id} type="button" disabled={busy} onClick={() => { setTab(id); setStatus(null); setError(null); }} aria-pressed={tab === id} className={styles.navItem}>
+          {sections.filter(item => item.group === group).map(({ id, label, icon: Icon }) => <button key={id} type="button" disabled={busy} onClick={() => { setTab(id); setStatus(null); setError(null); }} aria-pressed={tab === id} className={styles.navItem + " motion-control"}>
             <Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "projects" && <span className={styles.count}>{projects.length}</span>}
           </button>)}
         </div>)}
@@ -91,7 +91,7 @@ export function AdminDashboard({ projects, messages, loadError }: Props) {
       <div className={styles.sidebarFooter}><a href="/" target="_blank" rel="noreferrer">View website <ArrowUpRight size={15} /></a><button type="button" onClick={() => void logout()} disabled={busy}><LogOut size={15} /> Sign out</button><p>This browser stays signed in for up to 7 days.</p></div>
     </aside>
     <div className={styles.workspace}>
-      <header className={styles.header}><div><p className={styles.breadcrumb}>Website / {section.label}</p><h2>{section.label}</h2><p>{section.detail}</p></div><span className={styles.privateLabel}>Private workspace</span></header>
+      <header className={styles.header}><div key={tab} className="motion-panel-in"><p className={styles.breadcrumb}>Website / {section.label}</p><h2>{section.label}</h2><p>{section.detail}</p></div><span className={styles.privateLabel}>Private workspace</span></header>
       {loadError && (tab === "projects" || tab === "messages") && <p role="alert" className={styles.notice}>{loadError} Pages & wording and CV remain available independently.</p>}
       {status && <p role="status" className="mb-4 flex gap-2 text-sm text-emerald-200"><CheckCircle2 size={16} />{status}</p>}
       {error && <p role="alert" className="mb-4 flex gap-2 text-sm text-rose-200"><AlertCircle size={16} />{error}</p>}

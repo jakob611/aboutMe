@@ -245,7 +245,7 @@ export function ContactClient({
                 {inquiryCategories.map((category) => <option key={category.id} value={category.id}>{content.inquiryLabel(lang, category.id)}</option>)}
               </select>
             </label>
-            {selectedCategory && inquiry.category !== "other" && <label className="block">
+            {selectedCategory && inquiry.category !== "other" && <label key={inquiry.category} className="motion-feedback block">
               <span className="mb-2 block text-sm">{lang === "sl" ? content.text(lang, "copy.7.13") : content.text(lang, "copy.7.13")} <span aria-hidden="true">*</span></span>
               <select required name="topic" value={inquiry.topic} onChange={(event) => setInquiry({ ...inquiry, topic: event.target.value, customSubject: "" })} className="input select">
                 <option value="">{lang === "sl" ? content.text(lang, "copy.7.14") : content.text(lang, "copy.7.14")}</option>
@@ -254,7 +254,7 @@ export function ContactClient({
               </select>
             </label>}
             </div>
-            {needsCustomSubject(inquiry) && <label className="block">
+            {needsCustomSubject(inquiry) && <label className="motion-feedback block">
               <span className="mb-2 block text-sm">{lang === "sl" ? content.text(lang, "copy.7.16") : content.text(lang, "copy.7.16")} <span aria-hidden="true">*</span></span>
               <input required name="customSubject" maxLength={160} value={inquiry.customSubject} onChange={(event) => setInquiry({ ...inquiry, customSubject: event.target.value })} className="input" placeholder={lang === "sl" ? content.text(lang, "copy.7.17") : content.text(lang, "copy.7.17")} />
             </label>}
@@ -330,7 +330,7 @@ export function ContactClient({
             <div
               role="status"
               aria-live="polite"
-              className="mt-5 flex items-start gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.05] p-4 text-sm text-emerald-200"
+              className="motion-feedback mt-5 flex items-start gap-2 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.05] p-4 text-sm text-emerald-200"
             >
               <CheckCircle2
                 aria-hidden="true"
@@ -343,7 +343,7 @@ export function ContactClient({
           {status !== null && status !== "ok" && (
             <div
               role="alert"
-              className="mt-5 flex items-start gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[0.05] p-4 text-sm text-rose-200"
+              className="motion-feedback mt-5 flex items-start gap-2 rounded-xl border border-rose-300/20 bg-rose-300/[0.05] p-4 text-sm text-rose-200"
             >
               <AlertCircle
                 aria-hidden="true"

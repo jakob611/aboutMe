@@ -8,34 +8,10 @@
   padding-bottom: 4px;
 }
 
-.wordFrame {
-  display: inline-block;
-  vertical-align: bottom;
-  padding-bottom: .05em;
-  margin-bottom: -.05em;
-}
-
-.wordFrame > span {
-  display: inline-block;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .wordFrame {
-    overflow: clip;
-  }
-
-  .wordFrame > span {
-    animation: word-arrive 740ms cubic-bezier(.19,.75,.27,1) var(--word-delay, 0ms) both;
-  }
-
   .heroDetails {
     animation: details-arrive 560ms ease-out 180ms both;
   }
-}
-
-@keyframes word-arrive {
-  from { transform: translateY(112%) rotate(8deg); }
-  to { transform: translateY(0) rotate(0); }
 }
 
 @keyframes details-arrive {

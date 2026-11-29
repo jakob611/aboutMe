@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { TileStudio } from "@/components/tile-studio/TileStudio";
+import { MotionTitle } from "@/components/MotionTitle";
 import styles from "@/components/tile-studio/TileStudio.module.css";
 import { getLang } from "@/lib/lang";
 import { tileCopy } from "@/lib/tile-copy";
@@ -17,7 +18,7 @@ export default async function WorkbenchPage() {
   return (
     <div className={styles.page}>
       <header className={styles.heading}>
-        <h1>{t.title}</h1>
+        <MotionTitle>{t.title}</MotionTitle>
         <p>{t.intro}</p>
       </header>
       <TileStudio lang={lang} />
