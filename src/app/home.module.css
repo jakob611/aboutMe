@@ -173,9 +173,13 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    .studioArt {
+      view-timeline: --tile-preview block;
+    }
+
     .studioArt img {
       animation: settle-print both linear;
-      animation-timeline: view();
+      animation-timeline: --tile-preview;
       animation-duration: auto;
       animation-range: entry 0% cover 52%;
     }
