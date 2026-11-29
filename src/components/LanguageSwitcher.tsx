@@ -28,7 +28,7 @@ export function LanguageSwitcher({ lang, label }: Props) {
       onClick={toggle}
       aria-label={`${code} · ${switchLabel}`}
       title={label}
-      className="inline-flex h-11 items-center gap-2 rounded-lg px-2 text-xs font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+      className="motion-control inline-flex h-11 items-center gap-2 rounded-lg px-2 text-xs font-medium text-fg-muted transition-colors hover:bg-surface hover:text-fg"
     >
       <Languages aria-hidden="true" size={16} strokeWidth={1.5} />
       <span>{code}</span>

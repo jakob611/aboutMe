@@ -1,5 +1,6 @@
 import { getSiteContent } from "@/lib/site-content-server";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { ContactClient } from "@/components/ContactClient";
 import { getLang } from "@/lib/lang";
 import type { Metadata } from "next";
@@ -46,7 +47,7 @@ export default async function ContactPage({ searchParams }: Props) {
           <p className="section-label mb-5">
             {content.text(lang, "copy.4.1")}
           </p>
-          <h1 className="display-title">{t.contact.title}</h1>
+          <MotionTitle className="display-title">{t.contact.title}</MotionTitle>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.contact.subtitle}
           </p>

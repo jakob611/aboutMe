@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Lock } from "lucide-react";
+import { MotionTitle } from "@/components/MotionTitle";
 
 export function AdminLogin() {
   const router = useRouter();
@@ -36,10 +37,10 @@ export function AdminLogin() {
   return (
     <section className="pt-16 sm:pt-24 pb-24">
       <div className="mx-auto max-w-md px-5 sm:px-8">
-        <div className="glass rounded-3xl p-8">
+        <div className="motion-panel-in glass rounded-3xl p-8">
           <div className="flex items-center gap-2 mb-2">
             <Lock size={18} />
-            <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
+            <MotionTitle className="text-2xl font-bold tracking-tight">Admin</MotionTitle>
           </div>
           <p className="text-sm text-[color:var(--color-fg-muted)] mb-6">
             Enter the admin password to manage projects, uploads, and messages.
@@ -72,7 +73,7 @@ export function AdminLogin() {
               )}
             </button>
             {error && (
-              <p className="text-sm text-rose-300 flex items-center gap-1.5">
+              <p className="motion-feedback text-sm text-rose-300 flex items-center gap-1.5">
                 <AlertCircle size={14} /> {error}
               </p>
             )}

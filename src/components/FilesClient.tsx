@@ -278,7 +278,7 @@ export function FilesClient({
             {files.map((file, index) => (
               <li key={file.id}>
                 <Reveal delay={Math.min(index * 0.03, 0.2)}>
-                  <div className="surface-panel flex flex-wrap items-center gap-4 rounded-xl p-5">
+                  <div className="motion-card surface-panel flex flex-wrap items-center gap-4 rounded-xl p-5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/10">
                       <FileIcon
                         aria-hidden="true"
@@ -352,7 +352,7 @@ export function FilesClient({
                   return (
                     <li key={file.id}>
                       <Reveal delay={Math.min(index * 0.03, 0.2)}>
-                        <div className="surface-panel flex flex-wrap items-center gap-4 rounded-xl p-5">
+                        <div className="motion-card surface-panel flex flex-wrap items-center gap-4 rounded-xl p-5">
                           {thumbnail ? (
                             <img
                               src={thumbnail}

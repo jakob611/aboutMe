@@ -293,10 +293,6 @@ main[tabindex="-1"]:focus {
   text-wrap: balance;
 }
 
-.hero-title-accent {
-  color: var(--color-accent-2);
-}
-
 .home-hero-intro {
   max-width: 30rem;
   margin-top: 0;

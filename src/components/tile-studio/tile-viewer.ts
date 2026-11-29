@@ -70,15 +70,51 @@ export function createTileViewer(container: HTMLElement) {
   controls.update();
   controls.saveState();
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const turnAxis = new Vector3(0, 1, 0);
+  let remainingTurn = 0;
+  let morph: { from: Float32Array; to: Float32Array; start: number } | undefined;
   let frame = 0;
+  let previousFrame = 0;
+
+  function applyTurn(radians: number) {
+    camera.position.sub(controls.target).applyAxisAngle(turnAxis, radians).add(controls.target);
+    controls.update();
+  }
+
   const render = () => {
     if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
+    frame = requestAnimationFrame(now => {
+      if (morph) {
+        const t = reduceMotion.matches ? 1 : Math.min(1, Math.max(0, (now - morph.start) / 340));
+        const eased = 1 - (1 - t) ** 3;
+        const position = tile.geometry.getAttribute("position");
+        for (let i = 0; i < morph.to.length; i++) {
+          position.array[i] = morph.from[i] + (morph.to[i] - morph.from[i]) * eased;
+        }
+        position.needsUpdate = true;
+        tile.geometry.computeVertexNormals();
+        if (t === 1) {
+          tile.geometry.computeBoundingSphere();
+          morph = undefined;
+        }
+      }
+      if (remainingTurn) {
+        const elapsed = previousFrame ? Math.max(0, Math.min(34, now - previousFrame)) : 16;
+        const step = reduceMotion.matches || Math.abs(remainingTurn) < .002
+          ? remainingTurn : remainingTurn * (1 - Math.exp(-elapsed / 68));
+        remainingTurn -= step;
+        applyTurn(step);
+      }
       renderer.render(scene, camera);
+      frame = 0;
+      previousFrame = now;
+      if (morph || remainingTurn) render();
+      else previousFrame = 0;
     });
   };
   controls.addEventListener("change", render);
+  controls.addEventListener("start", () => { remainingTurn = 0; });
 
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = container;
@@ -95,8 +131,16 @@ export function createTileViewer(container: HTMLElement) {
 
   return {
     setMesh({ vertices, triangles }: TileMesh) {
+      const next = Float32Array.from(vertices.flat());
+      const current = tile.geometry.getAttribute("position");
+      if (current && current.array.length === next.length && !reduceMotion.matches) {
+        morph = { from: Float32Array.from(current.array), to: next, start: performance.now() };
+        render();
+        return;
+      }
+      morph = undefined;
       const geometry = new BufferGeometry();
-      geometry.setAttribute("position", new Float32BufferAttribute(vertices.flat(), 3));
+      geometry.setAttribute("position", new Float32BufferAttribute(next, 3));
       geometry.setIndex(triangles.flat());
       geometry.computeVertexNormals();
       tile.geometry.dispose();
@@ -104,10 +148,8 @@ export function createTileViewer(container: HTMLElement) {
       render();
     },
     turn(radians: number) {
-      const offset = camera.position.clone().sub(controls.target);
-      offset.applyAxisAngle(new Vector3(0, 1, 0), radians);
-      camera.position.copy(controls.target).add(offset);
-      controls.update();
+      if (reduceMotion.matches) applyTurn(radians);
+      else remainingTurn += radians;
       render();
     },
     dispose() {

@@ -2,6 +2,7 @@ import { getSiteContent } from "@/lib/site-content-server";
 import Link from "next/link";
 import { FragmentLink } from "@/components/FragmentLink";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Reveal } from "@/components/Reveal";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 import type { Translation, Lang } from "@/lib/i18n";
 
@@ -32,9 +33,9 @@ export async function Footer({ lang, t }: Props) {
   ].filter((profile) => isProfile(profile.url));
 
   return (
-    <footer className="relative z-10 mt-12 border-t border-border">
+    <footer className="motion-footer relative z-10 mt-12 border-t border-border">
       <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 md:grid-cols-12 md:py-12">
-        <div className="md:col-span-6">
+        <Reveal className="md:col-span-6">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-lg font-medium"
@@ -45,8 +46,8 @@ export async function Footer({ lang, t }: Props) {
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-[color:var(--color-fg-muted)]">
             {content.text(lang, "copy.1.5")}
           </p>
-        </div>
-        <div className="md:col-span-3">
+        </Reveal>
+        <Reveal className="md:col-span-3" delay={.06}>
           <h2 className="mb-3 text-sm font-medium">
             {content.text(lang, "copy.1.6")}
           </h2>
@@ -70,8 +71,8 @@ export async function Footer({ lang, t }: Props) {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="md:col-span-3">
+        </Reveal>
+        <Reveal className="md:col-span-3" delay={.12}>
           <h2 className="mb-3 text-sm font-medium">
             {content.text(lang, "copy.1.7")}
           </h2>
@@ -113,7 +114,7 @@ export async function Footer({ lang, t }: Props) {
               </li>
             ))}
           </ul>
-        </div>
+        </Reveal>
       </div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] px-5 py-6 text-xs text-[color:var(--color-fg-muted)] sm:px-8">
         <p>

@@ -3,6 +3,7 @@ import { getSiteContent } from "@/lib/site-content-server";
 import Link from "next/link";
 import { ArrowUpRight, Blocks, Box, Code2, Download, Smartphone } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { BrandLogo } from "@/components/BrandLogo";
 import { galleryImages } from "@/lib/gallery";
 import { getLang } from "@/lib/lang";
@@ -57,9 +58,9 @@ export default async function AboutPage() {
           <div className="section-label mb-6">
             {content.text(lang, "copy.2.9")}
           </div>
-          <h1 className="display-title max-w-4xl">
+          <MotionTitle className="display-title max-w-4xl">
             {t.about.title}
-          </h1>
+          </MotionTitle>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.about.subtitle}
           </p>

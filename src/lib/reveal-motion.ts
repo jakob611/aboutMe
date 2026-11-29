@@ -42,14 +42,14 @@ export function enhanceReveal(
         [
           {
             // Entry stays readable even when hydration arrives late.
-            opacity: 0.85,
+            opacity: inViewport ? 0.62 : 0.32,
             transform: `translate3d(0, ${Math.min(Math.max(y, 0), 48)}px, 0)`,
           },
           { opacity: 1, transform: "translate3d(0, 0, 0)" },
         ],
         {
           id: inViewport ? "reveal-entry" : "reveal-scroll",
-          duration: 360,
+          duration: inViewport ? 480 : 580,
           delay: Math.min(Math.max(delay, 0), 0.3) * 1000,
           easing: "cubic-bezier(0.22, 1, 0.36, 1)",
           fill: "backwards",

@@ -32,7 +32,7 @@ export function ProjectCard({ project, lang }: Props) {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-2"
+      className="motion-card group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-border-strong hover:bg-surface-2"
     >
       {project.coverImage && (
         <div className="relative aspect-[5/3] overflow-hidden border-b border-border">

@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { WorkshopScene } from "@/components/WorkshopScene";
 import { WorkbenchMotion } from "@/components/WorkbenchMotion";
+import { MotionTitle } from "@/components/MotionTitle";
 import { BrickPlayground } from "@/components/BrickPlayground";
 import styles from "./home.module.css";
 import { getLang } from "@/lib/lang";
@@ -33,9 +33,6 @@ export default async function HomePage() {
   const t = (key: string) => resolved["home." + key];
   const studio = tileCopy[lang];
   const projectLabel = content.translation(lang).nav.projects;
-  const titleWords = [t("titleLine1"), t("titleLine2"), t("titleLine3")].flatMap((line, i) =>
-    line.trim().split(/\s+/).filter(Boolean).map(word => ({ word, accent: i === 2 })),
-  );
   const showHero = content.section("home.hero");
   const projects = showHero ? await loadWorkshopProjects(lang).catch(() => {
     console.error("Recent sketchbook projects could not be loaded.");
@@ -46,15 +43,11 @@ export default async function HomePage() {
       {showHero && <section className="home-hero">
         <div className="home-hero-copy">
           <p className="section-label hero-eyebrow">{t("eyebrow")}</p>
-          <h1 className="home-hero-title">
-            {titleWords.map(({ word, accent }, index) => (
-              <span key={index}>
-                <span className={styles.wordFrame}>
-                  <span className={accent ? "hero-title-accent" : undefined} style={{ "--word-delay": Math.min(index, 12) * 46 + "ms" } as CSSProperties}>{word}</span>
-                </span>{index < titleWords.length - 1 ? " " : null}
-              </span>
-            ))}
-          </h1>
+          <MotionTitle className="home-hero-title" segments={[
+            { text: t("titleLine1") },
+            { text: t("titleLine2") },
+            { text: t("titleLine3"), accent: true },
+          ]} />
         </div>
         <div className={styles.heroDetails}>
           <p className="home-hero-intro">{t("intro")}</p>

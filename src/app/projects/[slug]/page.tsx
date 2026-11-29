@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Code2, Calendar } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { CommentSection } from "@/components/CommentSection";
 import { getLang } from "@/lib/lang";
 import { getDb } from "@/db";
@@ -112,7 +113,7 @@ export default async function ProjectPage({ params }: Props) {
               )}
             </span>
           </div>
-          <h1 className="display-title max-w-3xl">{title}</h1>
+          <MotionTitle className="display-title max-w-3xl">{title}</MotionTitle>
           <p className="mt-4 text-lg text-[color:var(--color-fg-muted)] max-w-3xl leading-relaxed">
             {summary}
           </p>

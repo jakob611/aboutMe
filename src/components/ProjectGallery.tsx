@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 import type { Lang } from "@/lib/i18n";
 import { projectImageCaption, type ProjectImage } from "@/lib/project-media";
 import { useSiteContent } from "./SiteContentProvider";
+import { Reveal } from "./Reveal";
 
 type Props = { images: (string | ProjectImage)[]; title: string; lang: Lang };
 
@@ -29,47 +30,49 @@ export function ProjectGallery({ images, title, lang }: Props) {
     <>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {entries.map((image, index) => (
-          <figure key={`${image.url}-${index}`} className="min-w-0">
-          <a
-            href={image.url}
-            target="_blank"
-            rel="noreferrer"
-            onClick={(event) => {
-              if (
-                event.button !== 0 ||
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              )
-                return;
-              if (dialog.current?.showModal) {
-                event.preventDefault();
-                setActive(index);
-              }
-            }}
-            className="group relative block overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]"
-            aria-label={
-              `${copy("enlarge")} ${index + 1}: ${caption(index) || title}`
-            }
-          >
-            <img
-              src={image.url}
-              alt={caption(index) || `${title} — ${index + 1}`}
-              loading="lazy"
-              width={900}
-              height={600}
-              className="h-full max-h-96 w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
-            />
-            <span
-              className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white"
-              aria-hidden="true"
-            >
-              <Expand size={13} />
-            </span>
-          </a>
-          {caption(index) && <figcaption className="mt-3 text-sm leading-relaxed text-[color:var(--color-fg-muted)] [overflow-wrap:anywhere]">{caption(index)}</figcaption>}
-          </figure>
+          <Reveal key={`${image.url}-${index}`} className="min-w-0" delay={Math.min(index * .04, .16)}>
+            <figure className="min-w-0">
+              <a
+                href={image.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  if (dialog.current?.showModal) {
+                    event.preventDefault();
+                    setActive(index);
+                  }
+                }}
+                className="motion-card group relative block overflow-hidden rounded-xl border border-white/10 bg-white/[0.02]"
+                aria-label={
+                  `${copy("enlarge")} ${index + 1}: ${caption(index) || title}`
+                }
+              >
+                <img
+                  src={image.url}
+                  alt={caption(index) || `${title} — ${index + 1}`}
+                  loading="lazy"
+                  width={900}
+                  height={600}
+                  className="h-full max-h-96 w-full object-contain transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
+                />
+                <span
+                  className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white"
+                  aria-hidden="true"
+                >
+                  <Expand size={13} />
+                </span>
+              </a>
+              {caption(index) && <figcaption className="mt-3 text-sm leading-relaxed text-[color:var(--color-fg-muted)] [overflow-wrap:anywhere]">{caption(index)}</figcaption>}
+            </figure>
+          </Reveal>
         ))}
       </div>
       <dialog
@@ -91,7 +94,7 @@ export function ProjectGallery({ images, title, lang }: Props) {
         aria-label={
           `${copy("images")}: ${title}`
         }
-        className="fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,1100px)] overflow-auto rounded-2xl border border-white/20 bg-[#101317] p-3 text-white shadow-2xl backdrop:bg-black/90 sm:p-5"
+        className="motion-dialog fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,1100px)] overflow-auto rounded-2xl border border-white/20 bg-[#101317] p-3 text-white shadow-2xl backdrop:bg-black/90 sm:p-5"
       >
         {active !== null && (
           <div className="flex min-h-0 flex-col">
@@ -114,9 +117,10 @@ export function ProjectGallery({ images, title, lang }: Props) {
               </button>
             </div>
             <img
+              key={active}
               src={entries[active].url}
               alt={caption(active) || `${title} — ${active + 1}`}
-              className="max-h-[70dvh] w-full object-contain"
+              className="motion-media-in max-h-[70dvh] w-full object-contain"
             />
             {caption(active) && <p className="mt-4 text-sm leading-relaxed text-white/80 [overflow-wrap:anywhere]" aria-live="polite">{caption(active)}</p>}
             {count > 1 && (

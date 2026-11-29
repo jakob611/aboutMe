@@ -10,6 +10,7 @@ import {
   Share2,
 } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { KoFiWidget } from "@/components/KoFiWidget";
 import { getLang } from "@/lib/lang";
 import { koFiProfile } from "@/lib/kofi-profile";
@@ -62,9 +63,9 @@ export default async function DonatePage() {
           <p className="section-label mb-6">
             {content.text(lang, "copy.6.10")}
           </p>
-          <h1 className="display-title max-w-4xl">
+          <MotionTitle className="display-title max-w-4xl">
             {t.donate.title}
-          </h1>
+          </MotionTitle>
           <p className="mt-6 max-w-2xl text-lg sm:text-xl leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.donate.subtitle}
           </p>
@@ -73,7 +74,7 @@ export default async function DonatePage() {
         <SiteSection name="support.ways"><div className="mt-14 sm:mt-20 grid md:grid-cols-3 gap-5">
           {ways.map(({ icon: Icon, title, text, href, label }, i) => (
             <Reveal key={title} delay={i * 0.05}>
-              <div className="surface-panel rounded-2xl p-7 sm:p-8 h-full flex flex-col">
+              <div className="motion-card surface-panel rounded-2xl p-7 sm:p-8 h-full flex flex-col">
                 <Icon
                   size={24}
                   strokeWidth={1.4}

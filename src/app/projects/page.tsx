@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/Reveal";
+import { MotionTitle } from "@/components/MotionTitle";
 import { ProjectsClient } from "@/components/ProjectsClient";
 import { getLang } from "@/lib/lang";
 import { getDb } from "@/db";
@@ -51,7 +52,7 @@ export default async function ProjectsPage({ searchParams }: Props) {
             <p className="section-label mb-5">
               {content.text(lang, "projects.eyebrow")}
             </p>
-            <h1 className="display-title">{t.projects.title}</h1>
+            <MotionTitle className="display-title">{t.projects.title}</MotionTitle>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[color:var(--color-fg-muted)] sm:text-lg">
               {t.projects.subtitle}
             </p>

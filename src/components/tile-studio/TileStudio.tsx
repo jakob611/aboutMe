@@ -91,7 +91,7 @@ export function TileStudio({ lang }: { lang: Lang }) {
 
   return (
     <div className={styles.studio}>
-      <section className={styles.preview} aria-label={t.preview}>
+      <section className={styles.preview + " motion-media-in"} aria-label={t.preview}>
         <div className={styles.stage} data-preview-status={status}>
           <div ref={viewport} className={styles.viewport} />
           <span className={styles.size}>{TILE_WIDTH} × {TILE_WIDTH} mm</span>
@@ -107,7 +107,7 @@ export function TileStudio({ lang }: { lang: Lang }) {
           </div>
         )}
       </section>
-      <section className={styles.editor} aria-labelledby="tile-editor-heading">
+      <section className={styles.editor + " motion-panel-in"} aria-labelledby="tile-editor-heading">
         <h2 id="tile-editor-heading">{t.surface}</h2>
         <p id="tile-editor-help" className={styles.instructions}>{t.instructions}</p>
         <div className={styles.tools}>
