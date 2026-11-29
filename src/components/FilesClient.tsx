@@ -26,6 +26,8 @@ import {
 import { Reveal } from "@/components/Reveal";
 import type { Lang } from "@/lib/i18n";
 import { formatBytes, formatDate } from "@/lib/utils";
+import { FILE_UPLOAD_LIMIT, SINGLE_UPLOAD_LIMIT } from "@/lib/file-upload-limits";
+import { FileUploadError, finishLargeFile, sendLargeFile, type PendingFileUpload } from "@/lib/file-upload-client";
 
 type DbFile = {
   id: number;
@@ -82,8 +84,9 @@ export function FilesClient({
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [uploadMsg, setUploadMsg] = useState<null | "ok" | "err">(null);
+  const [uploadMsg, setUploadMsg] = useState<null | "ok" | "err" | "cancelled">(null);
   const [uploadError, setUploadError] = useState("");
+  const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
   const [removingId, setRemovingId] = useState<number | null>(null);
@@ -93,6 +96,23 @@ export function FilesClient({
   const [driveUnavailable, setDriveUnavailable] = useState(false);
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadController = useRef<AbortController | null>(null);
+  const pendingUpload = useRef<{ file: File; description: string; upload: PendingFileUpload } | null>(null);
+  const uploadCopy = lang === "sl" ? {
+    progress: "Napredek nalaganja",
+    finalizing: "Dokončujem nalaganje…",
+    cancel: "Prekliči nalaganje",
+    cancelled: "Nalaganje je preklicano.",
+    finishAgain: "Deli so poslani. Za dokončanje znova izberi Naloži.",
+  } : {
+    progress: "Upload progress",
+    finalizing: "Finishing upload…",
+    cancel: "Cancel upload",
+    cancelled: "Upload cancelled.",
+    finishAgain: "The file parts were sent. Select Upload again to finish.",
+  };
+  const sizeLabel = (key: string) => content.text(lang, key)
+    .replace(/\{limit\}|\b50(?=\s*MB\b)/g, String(FILE_UPLOAD_LIMIT / (1024 * 1024)));
   const limitedMessage =
     content.text(lang, "copy.8.1");
   const unavailableMessage =
@@ -124,6 +144,8 @@ export function FilesClient({
     return () => controller.abort();
   }, []);
 
+  useEffect(() => () => uploadController.current?.abort(), []);
+
   const tryUnlock = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPwError(null);
@@ -146,46 +168,68 @@ export function FilesClient({
 
   const upload = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedFile || !password || unavailable) return;
-    if (selectedFile.size > 50 * 1024 * 1024) {
-      setUploadError(
-        content.text(lang, "copy.8.3"),
-      );
+    if (!selectedFile || !password || unavailable || uploadController.current) return;
+    if (selectedFile.size > FILE_UPLOAD_LIMIT) {
+      setUploadError(sizeLabel("copy.8.3"));
       setUploadMsg("err");
       return;
     }
+    const controller = new AbortController();
+    uploadController.current = controller;
     setUploading(true);
     setUploadMsg(null);
     try {
-      const form = new FormData();
-      form.append("password", password);
-      form.append("file", selectedFile);
-      form.append("description", description);
-      const res = await fetch("/api/files", { method: "POST", body: form });
-      if (!res.ok) {
-        setUploadError(
-          res.status === 413
-            ? content.text(lang, "copy.8.4")
-            : responseMessage(res.status),
-        );
-        setUploadMsg("err");
-        if (res.status === 401) {
-          setUnlocked(false);
-          setPwError(t.wrongPassword);
+      let data: { file?: DbFile };
+      if (selectedFile.size > SINGLE_UPLOAD_LIMIT) {
+        const previous = pendingUpload.current;
+        let multipart = previous?.file === selectedFile && previous.description === description ? previous.upload : null;
+        if (!multipart) {
+          pendingUpload.current = null;
+          setProgress({ sent: 0, total: selectedFile.size });
+          multipart = await sendLargeFile(selectedFile, password, description, controller.signal, sent =>
+            setProgress({ sent, total: selectedFile.size }),
+          );
+          pendingUpload.current = { file: selectedFile, description, upload: multipart };
         }
-        return;
+        setProgress({ sent: selectedFile.size, total: selectedFile.size });
+        data = await finishLargeFile<DbFile>(multipart);
+        pendingUpload.current = null;
+      } else {
+        const form = new FormData();
+        form.append("password", password);
+        form.append("file", selectedFile);
+        form.append("description", description);
+        const res = await fetch("/api/files", { method: "POST", body: form, signal: controller.signal });
+        if (!res.ok) throw new FileUploadError(res.status);
+        data = await res.json() as { file?: DbFile };
       }
-      const data = (await res.json()) as { file?: DbFile };
-      if (!data.file) throw new Error("Missing uploaded file");
-      setFiles((previous) => [data.file!, ...previous]);
+      const file = data.file;
+      if (!file) throw new Error("Missing uploaded file");
+      setFiles(previous => [file, ...previous.filter(item => item.id !== file.id)]);
       setSelectedFile(null);
       setDescription("");
       setUploadMsg("ok");
       if (fileInputRef.current) fileInputRef.current.value = "";
-    } catch {
-      setUploadError(t.uploadError);
-      setUploadMsg("err");
+    } catch (error) {
+      if (controller.signal.aborted) {
+        setUploadMsg("cancelled");
+      } else {
+        if (error instanceof FileUploadError) {
+          if (error.status < 500 && error.status !== 408) pendingUpload.current = null;
+          if (error.status === 401) {
+            setUnlocked(false);
+            setPwError(t.wrongPassword);
+          }
+          setUploadError(error.status === 413 ? sizeLabel("copy.8.4")
+            : pendingUpload.current ? uploadCopy.finishAgain : responseMessage(error.status));
+        } else {
+          setUploadError(pendingUpload.current ? uploadCopy.finishAgain : t.uploadError);
+        }
+        setUploadMsg("err");
+      }
     } finally {
+      uploadController.current = null;
+      setProgress(null);
       setUploading(false);
     }
   };
@@ -423,6 +467,7 @@ export function FilesClient({
           <p className="mb-6 mt-3 text-sm leading-relaxed text-[color:var(--color-fg-muted)]">
             {t.uploadHint}
           </p>
+          {!unlocked && <p className="mb-5 text-xs text-fg-muted">{sizeLabel("copy.8.16")}</p>}
           {unavailable && (
             <p className="mb-5 text-sm text-[color:var(--color-fg-muted)]">
               {content.text(lang, "copy.8.15")}
@@ -496,6 +541,7 @@ export function FilesClient({
                       type="file"
                       required
                       onChange={(event) => {
+                        pendingUpload.current = null;
                         setSelectedFile(event.target.files?.[0] ?? null);
                         setUploadMsg(null);
                       }}
@@ -505,7 +551,7 @@ export function FilesClient({
                   <p className="text-xs text-[color:var(--color-fg-muted)]">
                     {selectedFile
                       ? `${selectedFile.name} · ${formatBytes(selectedFile.size)}`
-                      : content.text(lang, "copy.8.16")}
+                      : sizeLabel("copy.8.16")}
                   </p>
                   <label className="block">
                     <span className="mb-2 block text-sm">{t.description}</span>
@@ -528,7 +574,7 @@ export function FilesClient({
                           size={14}
                           className="animate-spin"
                         />
-                        {t.uploading}
+                        {progress && progress.sent === progress.total ? uploadCopy.finalizing : t.uploading}
                       </>
                     ) : (
                       <>
@@ -538,6 +584,20 @@ export function FilesClient({
                     )}
                   </button>
                 </fieldset>
+                {progress && (
+                  <div className="mt-4 space-y-2">
+                    <progress aria-label={uploadCopy.progress} className="block w-full accent-[color:var(--color-accent-2)]" value={progress.sent} max={progress.total} />
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs text-fg-muted tabular-nums">{formatBytes(progress.sent)} / {formatBytes(progress.total)}</p>
+                      {progress.sent < progress.total && (
+                        <button className="btn-ghost text-sm" type="button" onClick={() => uploadController.current?.abort()}>
+                          {uploadCopy.cancel}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {uploadMsg === "cancelled" && <p role="status" className="mt-4 text-sm text-fg-muted">{uploadCopy.cancelled}</p>}
                 {uploadMsg === "ok" && (
                   <p
                     role="status"

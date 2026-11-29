@@ -5,8 +5,8 @@ import { files } from "@/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { allowAdminLogin, passwordsMatch } from "@/lib/admin-auth";
 import { readBoundedForm } from "@/lib/request-body";
-
-const MAX_SIZE = 50 * 1024 * 1024; // 50 MB
+import { SINGLE_UPLOAD_LIMIT } from "@/lib/file-upload-limits";
+import { newPublicFileKey } from "@/lib/public-file-metadata";
 
 async function checkPasswordRateLimit(req: Request) {
   if (await allowAdminLogin(req)) return null;
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   try {
     const limited = await checkPasswordRateLimit(req);
     if (limited) return limited;
-    const parsed = await readBoundedForm(req, MAX_SIZE + 65536);
+    const parsed = await readBoundedForm(req, SINGLE_UPLOAD_LIMIT + 65536);
     if (!parsed.ok) return NextResponse.json({ error: parsed.status === 413 ? "File too large (max 50 MB)" : "Invalid file upload" }, { status: parsed.status });
     const form = parsed.value;
     const passwordField = form.get("password");
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
-    if (file.size > MAX_SIZE) {
+    if (file.size > SINGLE_UPLOAD_LIMIT) {
       return NextResponse.json(
         { error: "File too large (max 50 MB)" },
         { status: 413 }
@@ -80,13 +80,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Description too long (max 500 characters)" }, { status: 400 });
     }
 
-    // Generate a safe, unique filename.
-    const safeBase = file.name
-      .replace(/[^\w.\-]+/g, "_")
-      .replace(/^\.+/, "_")
-      .slice(0, 218); // Leave room for the UUID and hyphen in varchar(255).
-    const id = crypto.randomUUID();
-    const storedName = `${id}-${safeBase}`;
+    const storedName = newPublicFileKey(file.name);
     const bucket = await getUploads();
     await bucket.put(storedName, await file.arrayBuffer(), {
       httpMetadata: { contentType: mimeType },
