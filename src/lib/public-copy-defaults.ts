@@ -1499,37 +1499,37 @@ export const publicCopyFields: ContentField[] = [
   {
     "key": "en.copy.8.3",
     "group": "Files",
-    "label": "The file is too large. The maximum size is 50 MB.",
+    "label": "The file is too large. The maximum size is {limit} MB.",
     "lang": "en",
     "type": "text",
-    "defaultValue": "The file is too large. The maximum size is 50 MB.",
+    "defaultValue": "The file is too large. The maximum size is {limit} MB.",
     "maxLength": 6000
   },
   {
     "key": "sl.copy.8.3",
     "group": "Files",
-    "label": "The file is too large. The maximum size is 50 MB.",
+    "label": "The file is too large. The maximum size is {limit} MB.",
     "lang": "sl",
     "type": "text",
-    "defaultValue": "Datoteka je prevelika. Največja velikost je 50 MB.",
+    "defaultValue": "Datoteka je prevelika. Največja velikost je {limit} MB.",
     "maxLength": 6000
   },
   {
     "key": "en.copy.8.4",
     "group": "Files",
-    "label": "The file is too large. The maximum size is 50 MB.",
+    "label": "The file is too large. The maximum size is {limit} MB.",
     "lang": "en",
     "type": "text",
-    "defaultValue": "The file is too large. The maximum size is 50 MB.",
+    "defaultValue": "The file is too large. The maximum size is {limit} MB.",
     "maxLength": 6000
   },
   {
     "key": "sl.copy.8.4",
     "group": "Files",
-    "label": "The file is too large. The maximum size is 50 MB.",
+    "label": "The file is too large. The maximum size is {limit} MB.",
     "lang": "sl",
     "type": "text",
-    "defaultValue": "Datoteka je prevelika. Največja velikost je 50 MB.",
+    "defaultValue": "Datoteka je prevelika. Največja velikost je {limit} MB.",
     "maxLength": 6000
   },
   {
@@ -1733,19 +1733,19 @@ export const publicCopyFields: ContentField[] = [
   {
     "key": "en.copy.8.16",
     "group": "Files",
-    "label": "Maximum file size: 50 MB.",
+    "label": "Maximum file size: {limit} MB.",
     "lang": "en",
     "type": "text",
-    "defaultValue": "Maximum file size: 50 MB.",
+    "defaultValue": "Maximum file size: {limit} MB.",
     "maxLength": 6000
   },
   {
     "key": "sl.copy.8.16",
     "group": "Files",
-    "label": "Maximum file size: 50 MB.",
+    "label": "Maximum file size: {limit} MB.",
     "lang": "sl",
     "type": "text",
-    "defaultValue": "Največja velikost: 50 MB.",
+    "defaultValue": "Največja velikost: {limit} MB.",
     "maxLength": 6000
   },
   {

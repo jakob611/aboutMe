@@ -46,3 +46,7 @@ export function readBoundedJson(request: Request, limit: number) {
 export function readBoundedForm(request: Request, limit: number) {
   return readBoundedBody(request, limit, body => body.formData());
 }
+
+export function readBoundedBytes(request: Request, limit: number) {
+  return readBoundedBody(request, limit, body => body.arrayBuffer());
+}
