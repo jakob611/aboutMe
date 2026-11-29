@@ -223,7 +223,7 @@ export function FilesClient({
         <SiteSection name="files.downloads">
         <Reveal>
           <div className="mb-6 flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-            <h2 className="text-xl font-medium tracking-tight">
+            <h2 id="downloads" tabIndex={-1} className="text-xl font-medium tracking-tight">
               {t.downloadsTitle}
             </h2>
             {!unavailable && (
@@ -412,7 +412,7 @@ export function FilesClient({
           <p className="section-label mb-5">
             {content.text(lang, "copy.8.14")}
           </p>
-          <h2 className="flex items-center gap-2 text-xl font-medium">
+          <h2 id="uploads" tabIndex={-1} className="flex items-center gap-2 text-xl font-medium">
             {unlocked ? (
               <UnlockKeyhole aria-hidden="true" size={18} />
             ) : (

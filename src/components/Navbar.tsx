@@ -25,6 +25,7 @@ export function Navbar({ lang, t, name }: Props) {
     { href: "/services", label: t.nav.services },
     { href: "/about", label: t.nav.about },
   ];
+  const filesLink = { href: "/files", label: t.nav.files };
   const isCurrent = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
   useEffect(
@@ -100,7 +101,7 @@ export function Navbar({ lang, t, name }: Props) {
         </Link>
         <ul ref={trackRef} className="site-nav-track relative hidden items-center gap-1 lg:flex">
           <li className="site-nav-indicator" aria-hidden="true" />
-          {links.map((link) => (
+          {[...links, filesLink].map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
@@ -118,6 +119,14 @@ export function Navbar({ lang, t, name }: Props) {
           ))}
         </ul>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <Link
+            href={filesLink.href}
+            onClick={() => setOpen(false)}
+            aria-current={isCurrent(filesLink.href) ? "page" : undefined}
+            className="motion-control inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-medium text-fg-muted hover:bg-surface aria-[current=page]:text-accent-2 lg:hidden"
+          >
+            {filesLink.label}
+          </Link>
           <LanguageSwitcher lang={lang} label={t.common.switchLang} />
           <Link
             href="/contact"
