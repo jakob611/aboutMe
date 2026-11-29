@@ -102,6 +102,6 @@ export function ContactTurnstile({ siteKey, action = "contact", lang, label, res
       onReady={() => setReady(true)}
       onError={() => { callbacks.current.onToken(""); callbacks.current.onError(); }}
     />
-    <div ref={container} aria-label={label} className="min-w-0" />
+    <div ref={container} role="group" aria-label={label} className="min-w-0" />
   </>;
 }
