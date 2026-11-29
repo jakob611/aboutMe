@@ -26,6 +26,7 @@
   --color-fg: #211b18;
   --color-fg-muted: #5d4e43;
   --color-accent-2: #8a432d;
+  color: var(--color-fg);
 }
 
 :root {
