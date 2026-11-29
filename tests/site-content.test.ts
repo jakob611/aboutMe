@@ -7,7 +7,7 @@ import { GET, PUT } from "../src/app/api/admin/site-content/route";
 import { CONTENT_MAX_BYTES, contentFields, createSiteContent, serializeSiteStructuredData, validateContentOverrides } from "../src/lib/site-content";
 import { SITE_CONTENT_KEY, boundedJSON, readSiteContent, type ContentBucket } from "../src/lib/site-content-store";
 
-test("retiring the Latest label preserves other saved wording and its concurrency revision", async () => {
+test("retiring homepage experiences preserves other saved wording and its concurrency revision", async () => {
   const snapshot = (overrides: Record<string, unknown>): ContentBucket => ({
     async get() {
       const text = JSON.stringify({ version: 1, overrides });
@@ -23,6 +23,11 @@ test("retiring the Latest label preserves other saved wording and its concurrenc
     "en.workshop.manual": "Paused",
     "en.workshop.reduced": "Reduced motion",
     "sl.home.playTitle": "Terenske študije",
+    "en.home.playNav": "Simulations",
+    "en.playground.title": "Brick builder",
+    "sl.workshop.android.label": "Android",
+    "section.home.playground": false,
+    "section.home.experiments": false,
     "en.home.titleLine1": "Owner's title",
   }));
   assert.deepEqual(result.overrides, { "en.home.titleLine1": "Owner's title" });

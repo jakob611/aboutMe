@@ -22,9 +22,8 @@ export function Navbar({ lang, t, name }: Props) {
   const trackRef = useRef<HTMLUListElement>(null);
   const links = [
     { href: "/projects", label: t.nav.projects },
-    { href: "/play", label: content.text(lang, "home.playNav") },
-    { href: "/about", label: t.nav.about },
     { href: "/services", label: t.nav.services },
+    { href: "/about", label: t.nav.about },
   ];
   const isCurrent = (href: string) =>
     pathname === href || pathname.startsWith(href + "/");
@@ -80,7 +79,8 @@ export function Navbar({ lang, t, name }: Props) {
     <header
       ref={headerRef}
       onKeyDown={handleKeyDown}
-      className="sticky top-0 z-50 border-b border-border bg-bg"
+      data-surface={pathname === "/" ? "paper" : undefined}
+      className="site-header sticky top-0 z-50 border-b border-border bg-bg"
     >
       <nav
         aria-label={content.text(lang, "copy.0.1")}
@@ -104,7 +104,6 @@ export function Navbar({ lang, t, name }: Props) {
             <li key={link.href}>
               <Link
                 href={link.href}
-                prefetch={link.href === "/play" ? false : undefined}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 className={cn(
                   "motion-control relative flex min-h-11 items-center rounded-lg px-3 text-sm transition-colors",
@@ -166,7 +165,6 @@ export function Navbar({ lang, t, name }: Props) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    prefetch={link.href === "/play" ? false : undefined}
                     onClick={() => setOpen(false)}
                     aria-current={isCurrent(link.href) ? "page" : undefined}
                     className={cn(

@@ -11,14 +11,16 @@ import { submissionCopy } from "./submission-copy";
 export type ContentValue = string | boolean;
 export type ContentValues = Record<string, ContentValue>;
 const retiredFields = new Set([
-  "home.scroll", "workshop.latest", "workshop.automatic", "workshop.manual", "workshop.reduced",
-  "home.playLabel", "home.playTitle", "home.playIntro", "home.playWorld", "home.playPaper",
+  "home.scroll", "home.playLabel", "home.playTitle", "home.playIntro", "home.playWorld", "home.playPaper", "home.playNav",
 ]
   .flatMap(key => [`en.${key}`, `sl.${key}`]));
+const retiredSections = new Set(["section.home.playground", "section.home.experiments"]);
 /** Read-time migration only. New publishes still reject retired/unknown fields. */
 export function migrateRetiredContentFields(input: unknown): unknown {
   if (!input || typeof input !== "object" || Array.isArray(input)) return input;
-  return Object.fromEntries(Object.entries(input).filter(([key]) => !retiredFields.has(key)));
+  return Object.fromEntries(Object.entries(input).filter(([key]) =>
+    !retiredFields.has(key) && !retiredSections.has(key) && !/^(en|sl)\.(playground|workshop)\./.test(key),
+  ));
 }
 export type ContentField = { key: string; group: string; label: string; lang?: Lang; type: "text" | "url" | "email" | "boolean"; defaultValue: ContentValue; maxLength: number; optional?: boolean };
 const fields: ContentField[] = [];
@@ -40,7 +42,7 @@ for (const lang of ["en", "sl"] as const) {
   }
   for (const offering of serviceOfferings[lang]) strings(offering, `offering.${lang}.${offering.id}`, "Services", lang);
   strings(servicePageCopy[lang], `serviceCopy.${lang}`, "Services", lang);
-  for (const [key, value] of Object.entries(homeContentDefaults[lang])) fields.push({ key: `${lang}.${key}`, group: key.startsWith("playground.") ? "Brick playground" : key.startsWith("workshop.") ? "Sketchbook" : key.startsWith("gallery.") ? "Project gallery" : key.startsWith("projects.") ? "Projects" : "Home", lang, label: fieldLabel(key), type: "text", defaultValue: value, maxLength: 6000 });
+  for (const [key, value] of Object.entries(homeContentDefaults[lang])) fields.push({ key: `${lang}.${key}`, group: key.startsWith("gallery.") ? "Project gallery" : key.startsWith("projects.") ? "Projects" : "Home", lang, label: fieldLabel(key), type: "text", defaultValue: value, maxLength: 6000 });
   for (const [key, value] of Object.entries(contactVerificationCopy[lang])) fields.push({ key: `${lang}.${key}`, group: "Contact", lang, label: fieldLabel(key), type: "text", defaultValue: value, maxLength: 6000 });
   for (const [key, value] of Object.entries(submissionCopy[lang])) fields.push({ key: `${lang}.${key}`, group: key.startsWith("comments.") ? "Comments" : "Contact & comments", lang, label: fieldLabel(key), type: "text", defaultValue: value, maxLength: 6000 });
 }

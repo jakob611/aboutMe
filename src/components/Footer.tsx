@@ -54,16 +54,14 @@ export async function Footer({ lang, t }: Props) {
           <ul className="space-y-3 text-sm text-[color:var(--color-fg-muted)]">
             {[
               { href: "/projects", label: t.nav.projects },
-              { href: "/play", label: content.text(lang, "home.playNav") },
-              { href: "/about", label: t.nav.about },
               { href: "/services", label: t.nav.services },
+              { href: "/about", label: t.nav.about },
               { href: "/files", label: t.nav.files },
               { href: "/donate", label: t.nav.donate },
             ].map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  prefetch={link.href === "/play" ? false : undefined}
                   className="transition-colors hover:text-[color:var(--color-fg)]"
                 >
                   {link.label}

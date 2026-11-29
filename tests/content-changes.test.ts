@@ -4,8 +4,8 @@ import { contentChanges } from "../src/lib/content-changes";
 import { defaultContentValues } from "../src/lib/site-content";
 
 test("publish review includes both languages, shared visibility, and restoring defaults", () => {
-  const published = { "en.home.titleLine1": "Published title", "sl.home.titleLine1": "Objavljen naslov", "section.home.playground": false };
-  const draft = { "sl.home.titleLine1": "Nov naslov", "section.home.playground": true };
+  const published = { "en.home.titleLine1": "Published title", "sl.home.titleLine1": "Objavljen naslov", "section.home.about": false };
+  const draft = { "sl.home.titleLine1": "Nov naslov", "section.home.about": true };
   const changes = contentChanges(published, draft, defaultContentValues);
   assert.equal(changes.length, 3);
   const restored = changes.find(change => change.key === "en.home.titleLine1")!;
